@@ -33,7 +33,7 @@ export function IamToy() {
     : "No rule mentions this. In AWS, that means no.";
   return (
     <Toy missions={missions} done={done} say={say} onReset={() => { setActive([]); setCall(null); forget(); }}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @md:grid-cols-2">
         <fieldset>
           <legend className="mb-2 font-bold">Your rules</legend>
           <div className="space-y-2">

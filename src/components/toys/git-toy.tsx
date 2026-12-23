@@ -27,10 +27,10 @@ export function GitToy() {
   return (
     <Toy missions={missions} done={done} say={say} onReset={() => { setRepo(newRepo); setSay("A clean desk and an empty history."); forget(); }}>
       <LayoutGroup id="git-toy">
-        <div className="grid gap-3 md:grid-cols-3">
-          <section className={box}>
+        <div className="grid grid-cols-2 gap-3 @md:grid-cols-3">
+          <section className={`${box} col-span-2 @md:col-span-1`}>
             <h3 className="text-base">Your desk</h3><p className="text-sm text-soft">Working directory</p>
-            <ul className="mt-3 space-y-3">
+            <ul className="mt-3 grid grid-cols-2 gap-3 @md:grid-cols-1">
               {repo.files.map((file) => (
                 <li key={file.name}>
                   <span className="flex min-h-7 items-center gap-2">{file.name}{file.edited && <m.span layoutId={`change-${file.name}`} transition={spring} className="rounded-md bg-marker px-2 text-sm font-bold text-[#17212f]">changed</m.span>}</span>

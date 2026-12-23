@@ -36,17 +36,17 @@ export function LessonList({ track, currentId, onPick }: { track: BoardTrack; cu
   );
 }
 
-/** Left column. On small screens it folds behind a button. */
-export function CourseNav({ track, currentId, siblings }: { track: BoardTrack; currentId: string; siblings: { groupTitle: string; tracks: { id: string; title: string }[] } }) {
+/** Left column. On small screens it folds behind a button, and with `tight` also on laptops, where a panel needs the room. */
+export function CourseNav({ track, currentId, siblings, tight = false }: { track: BoardTrack; currentId: string; tight?: boolean; siblings: { groupTitle: string; tracks: { id: string; title: string }[] } }) {
   const [open, setOpen] = useState(false);
   const position = track.lessons.findIndex((lesson) => lesson.id === currentId) + 1;
   return (
-    <nav aria-label={`${track.title} lessons`} className="mb-6 lg:mb-0">
-      <button type="button" aria-expanded={open} aria-controls="course" onClick={() => setOpen(!open)} className={`${card} flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left font-bold lg:hidden`}>
+    <nav aria-label={`${track.title} lessons`} className={tight ? "mb-4 lg:col-span-2 min-[87.5rem]:col-span-1 min-[87.5rem]:row-span-2 min-[87.5rem]:mb-0" : "mb-6 lg:mb-0"}>
+      <button type="button" aria-expanded={open} aria-controls="course" onClick={() => setOpen(!open)} className={`${card} flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left font-bold ${tight ? "min-[87.5rem]:hidden" : "lg:hidden"}`}>
         <span>{track.title}, lesson {position} of {track.lessons.length}</span>
         <span className="text-action">{open ? "Hide list" : "Show list"}</span>
       </button>
-      <div id="course" className={`${open ? "mt-2 block" : "hidden"} ${card} p-3 lg:sticky lg:top-22 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto`}>
+      <div id="course" className={`${open ? "mt-2 block" : "hidden"} ${card} p-3 ${tight ? "min-[87.5rem]:sticky min-[87.5rem]:top-22 min-[87.5rem]:block min-[87.5rem]:max-h-[calc(100dvh-7rem)] min-[87.5rem]:overflow-y-auto" : "lg:sticky lg:top-22 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"}`}>
         <p className="px-2 pt-1 pb-2 text-lg font-bold"><Link href={`/learn/${track.id}`} className="underline-offset-4 hover:underline">{track.title}</Link></p>
         <LessonList track={track} currentId={currentId} onPick={() => setOpen(false)} />
         <p className="mt-4 border-t border-line px-2 pt-4 pb-1 text-sm text-soft">More in {siblings.groupTitle}</p>
@@ -62,7 +62,7 @@ export function CourseNav({ track, currentId, siblings }: { track: BoardTrack; c
 }
 
 /** Right column on wide screens: page contents and progress. */
-export function LessonAside({ track, currentId, headings }: { track: BoardTrack; currentId: string; headings: { id: string; title: string }[] }) {
+export function LessonAside({ track, currentId, headings, className = "hidden xl:block" }: { className?: string; track: BoardTrack; currentId: string; headings: { id: string; title: string }[] }) {
   const { progress } = useProgress();
   const [active, setActive] = useState("");
 
@@ -77,7 +77,7 @@ export function LessonAside({ track, currentId, headings }: { track: BoardTrack;
   }, [headings]);
 
   return (
-    <aside aria-label="On this page" className="hidden xl:block">
+    <aside aria-label="On this page" className={className}>
       <div className="sticky top-22 max-h-[calc(100dvh-7rem)] space-y-4 overflow-y-auto">
         <nav aria-label="On this page" className={`${card} p-4`}>
           <p className="mb-1 font-bold">On this page</p>

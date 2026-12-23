@@ -48,19 +48,19 @@ export function ClusterToy() {
         <button type="button" aria-label="One copy more" disabled={cluster.wish === 6} onClick={() => wish(cluster.wish + 1)} className={`${smallButton} w-11`}>+</button>
         <span className={`ml-auto font-bold ${cluster.pods.length === 0 ? "text-bad" : "text-good"}`}>{cluster.pods.length === 0 ? "Shop closed" : "Shop open"}, {cluster.pods.length} running</span>
       </div>
-      <ul className="grid grid-cols-3 gap-2 sm:gap-3">
+      <ul className="grid grid-cols-3 gap-2 @md:gap-3">
         {servers.map((server) => {
           const broken = cluster.broken.includes(server);
           return (
-            <li key={server} className={`flex flex-col rounded-lg border-2 p-2 sm:p-3 ${broken ? "border-dashed border-bad" : "border-field bg-sheet"}`}>
-              <p className="text-sm sm:text-base"><strong>Server {server + 1}</strong><span className={`block ${broken ? "text-bad" : "text-soft"}`}>{broken ? "broken" : "working"}</span></p>
+            <li key={server} className={`flex flex-col rounded-lg border-2 p-2 @md:p-3 ${broken ? "border-dashed border-bad" : "border-field bg-sheet"}`}>
+              <p className="text-sm @md:text-base"><strong>Server {server + 1}</strong><span className={`block ${broken ? "text-bad" : "text-soft"}`}>{broken ? "broken" : "working"}</span></p>
               <div className="my-2 flex min-h-37 flex-col gap-1.5">
                 <AnimatePresence initial={false}>
                   {cluster.pods.filter((pod) => pod.server === server).map((pod) => (
                     <m.button
                       key={pod.id} type="button" layout initial={{ opacity: 0, scale: 0.3 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.3 }} transition={spring}
                       onClick={() => { finish("delete"); act(deletePod(cluster, pod.id), `Copy ${pod.id} is gone. But you still want ${cluster.wish}, so another one is on its way. To get rid of it, change the wish.`); }}
-                      className="min-h-11 rounded-md bg-marker px-1 text-sm font-bold text-[#17212f] sm:text-base"
+                      className="min-h-11 rounded-md bg-marker px-1 text-sm font-bold text-[#17212f] @md:text-base"
                     >
                       Shop {pod.id}<span className="sr-only">: delete this copy on server {server + 1}</span>
                     </m.button>

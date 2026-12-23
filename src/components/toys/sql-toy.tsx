@@ -39,10 +39,10 @@ export function SqlToy() {
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Condition">
         {conditions.map((item) => <button key={item.id} type="button" aria-pressed={condition === item.id} onClick={() => choose(kind, item.id)} className={smallButton}>{item.label}</button>)}
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 @md:grid-cols-3">
         <div className={box}><h3 className="text-base">customers</h3><ul className="mt-2 space-y-1">{customers.map((item) => <li key={item.id} className={rows.some((row) => row.name === item.name) ? "" : "text-soft line-through"}>{item.id} {item.name}</li>)}</ul></div>
         <div className={box}><h3 className="text-base">orders</h3><ul className="mt-2 space-y-1">{orders.map((item) => <li key={item.id}>customer {item.customer}, {item.total}</li>)}</ul></div>
-        <div className={`${box} col-span-2 min-h-44 border-2 border-field sm:col-span-1`}>
+        <div className={`${box} col-span-2 min-h-44 border-2 border-field @md:col-span-1`}>
           <h3 className="text-base">Result, {rows.length} {rows.length === 1 ? "row" : "rows"}</h3>
           <ul className="mt-2 space-y-1">
             <AnimatePresence mode="popLayout" initial={false}>

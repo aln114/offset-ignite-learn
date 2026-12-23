@@ -48,15 +48,15 @@ export function ReadButton({ id, next }: { id: string; next: { href: string; tit
       <button type="button" onClick={toggle} aria-pressed={read} className={read ? quietButton : primaryButton}>
         {read ? "Read. Mark as unread" : "Mark as read"}
       </button>
-      {next && <Link href={next.href} className={read ? primaryButton : quietButton}>Next: {next.title}</Link>}
+      {next && <Link href={next.href} prefetch className={read ? primaryButton : quietButton}>Next: {next.title}</Link>}
     </div>
   );
 }
 
-export function NoteEditor({ id }: { id: string }) {
+export function NoteEditor({ id, className = "" }: { id: string; className?: string }) {
   const { progress, ready } = useProgress();
   return (
-    <section className={`${card} mt-4 p-5 sm:p-8`}>
+    <section className={`${card} ${className} p-5 sm:p-8`}>
       <label htmlFor="your-notes" className="mb-1 block text-2xl font-bold tracking-tight">Your notes</label>
       <p id="note-help" className="mb-3 text-soft">Saved in this browser as you type. Do not store passwords here.</p>
       <textarea

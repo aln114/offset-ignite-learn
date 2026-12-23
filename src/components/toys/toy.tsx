@@ -16,7 +16,7 @@ export function useMissions() {
 }
 
 /**
- * The frame around every small simulation: what to try, the picture, and what just happened.
+ * The frame around every small simulation: the picture, what just happened, and what to try.
  * The movement code comes with the simulation and not later, so that it is also there without a connection.
  */
 export function Toy({ missions, done, say, onReset, children }: { missions: Mission[]; done: string[]; say: string; onReset: () => void; children: ReactNode }) {
@@ -24,8 +24,11 @@ export function Toy({ missions, done, say, onReset, children }: { missions: Miss
   return (
     <LazyMotion features={features} strict>
       <MotionConfig reducedMotion="user">
-        <div className="rounded-xl border border-line bg-page p-4 text-base sm:p-5">
-          <p className="font-bold">{all ? "You did all three. The lesson explains why it works." : "Try to do these three things"}</p>
+        <div className="@container text-base">
+          {children}
+          {/* Stays in view on a phone, where the buttons and the end of the picture do not fit on one screen. */}
+          <p role="status" className="sticky bottom-0 mt-4 min-h-19 border-t border-line bg-sheet pt-3 pb-2">{say}</p>
+          <p className="mt-3 font-bold">{all ? "You did all three. The lesson explains why it works." : "Try to do these three things"}</p>
           <ul className="mt-2 space-y-1">
             {missions.map((mission) => {
               const ready = done.includes(mission.id);
@@ -39,10 +42,7 @@ export function Toy({ missions, done, say, onReset, children }: { missions: Miss
               );
             })}
           </ul>
-          <div className="mt-5">{children}</div>
-          {/* Stays in view on a phone, where the buttons and the end of the picture do not fit on one screen. */}
-          <p role="status" className="sticky bottom-0 -mx-4 mt-5 min-h-19 border-t border-line bg-page px-4 pt-3 pb-2 sm:-mx-5 sm:px-5">{say}</p>
-          <button type="button" onClick={onReset} className={`${quietButton} mt-2`}>Start again</button>
+          <button type="button" onClick={onReset} className={`${quietButton} mt-4`}>Start again</button>
         </div>
       </MotionConfig>
     </LazyMotion>

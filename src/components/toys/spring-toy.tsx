@@ -30,7 +30,7 @@ export function SpringToy() {
     <Toy missions={missions} done={done} say={say} onReset={() => { setPresent(["repository", "clock"]); setStage("off"); setRequests(0); forget(); }}>
       <fieldset>
         <legend className="mb-2 font-bold">Parts that Spring can find</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 @md:grid-cols-2">
           {parts.map((part) => (
             <label key={part.id} className={`${box} flex min-h-11 items-center gap-3 py-2! has-checked:border-action has-checked:bg-tint`}>
               <input type="checkbox" checked={present.includes(part.id)} onChange={() => { setStage("off"); setPresent(present.includes(part.id) ? present.filter((id) => id !== part.id) : [...present, part.id]); }} className="size-5 shrink-0 accent-action" />

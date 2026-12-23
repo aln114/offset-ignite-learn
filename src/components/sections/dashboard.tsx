@@ -38,7 +38,7 @@ export function Overview({ groups, schedule, questions }: { groups: BoardGroup[]
               <p className="mt-2 text-sm text-soft">{next.track.lessons.filter((lesson) => progress.read.includes(lesson.id)).length} of {next.track.lessons.length} lessons in {next.track.title}</p>
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href={next.lesson.href} className={primaryButton}>{started ? "Continue" : "Start the first lesson"}</Link>
+              <Link href={next.lesson.href} prefetch className={primaryButton}>{started ? "Continue" : "Start the first lesson"}</Link>
               {started || path
                 ? <Link href="/interview" className={quietButton}>Practise interview questions</Link>
                 : <Link href="/paths" className={quietButton}>Help me choose a path</Link>}
