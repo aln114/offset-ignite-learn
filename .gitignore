@@ -1,0 +1,24 @@
+# Installed packages
+node_modules/
+
+# Build output
+.next/
+out/
+build/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# Settings and keys. Only the example without real values is shared.
+.env*
+!.env.example
+*.pem
+*.key
+
+# Vercel's link to the account and project
+.vercel/
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db

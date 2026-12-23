@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --page: #f5f7fa;
+  --sheet: #ffffff;
+  --ink: #17212f;
+  --soft: #546072;
+  --line: #dfe4eb;
+  --field: #7e8ca0;
+  --action: #2450c8;
+  --on-action: #ffffff;
+  --tint: #eaf0fe;
+  --marker: #ffd02e;
+  --good: #1f6034;
+  --bad: #98232f;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e151f;
+  --sheet: #17212f;
+  --ink: #e8edf4;
+  --soft: #a9b6c8;
+  --line: #2c3a4d;
+  --field: #7b8ca5;
+  --action: #a5bfff;
+  --on-action: #0e151f;
+  --tint: #22314a;
+  --good: #8fd6a4;
+  --bad: #ffaab0;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-tint: var(--tint);
+  --color-marker: var(--marker);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+}
+
+/* Track colours fill the segments of lessons you have read. White text passes 4.5:1 on each. */
+[data-track="java"] { --track: #9a2b3f; }
+[data-track="spring-boot"] { --track: #2b6b3f; }
+[data-track="microservices"] { --track: #6a3fa0; }
+[data-track="kafka"] { --track: #1d3f94; }
+[data-track="jbpm"] { --track: #7d3350; }
+[data-track="aws"] { --track: #8a5200; }
+[data-track="spring-ai"] { --track: #0b6470; }
+[data-track="git"] { --track: #7a4a12; }
+[data-track="sql"] { --track: #5a5f14; }
+[data-track="system-design"] { --track: #8a2a76; }
+[data-track="algorithms"] { --track: #45536a; }
+[data-track="linux"] { --track: #4b5320; }
+[data-track="bash"] { --track: #2f5d62; }
+[data-track="docker"] { --track: #1f5c99; }
+[data-track="kubernetes"] { --track: #3b4cb8; }
+[data-track="ci-cd"] { --track: #a13d1c; }
+[data-track="opensearch"] { --track: #00607f; }
+[data-track="observability"] { --track: #7b3f8c; }
+[data-track="incidents"] { --track: #a02828; }
+[data-track="software-design"] { --track: #4a5d23; }
+[data-track="secure-coding"] { --track: #6b3a2e; }
+[data-track="technical-writing"] { --track: #5b4a8a; }
+[data-track="dev-assist"] { --track: #0f6b57; }
+[data-track="n8n"] { --track: #a3254f; }
+[data-track="dsa-basics"] { --track: #1f6a4d; }
+[data-track="dsa-patterns"] { --track: #1b5e8c; }
+[data-track="dsa-trees-graphs"] { --track: #55661a; }
+[data-track="dsa-dynamic"] { --track: #7a3b9a; }
+[data-track="dsa-expert"] { --track: #96361f; }
+
+/* Paper is always light. */
+@media print {
+  @page { size: A4; margin: 10mm; }
+  :root, [data-theme="dark"] { color-scheme: light; --page: #fff; --sheet: #fff; --ink: #000; --soft: #333; --line: #bbb; --action: #000; --tint: #fff; --bad: #98232f; }
+}
+
+@layer base {
+  html { scroll-padding-top: 5.5rem; }
+  body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
+  h1, h2, h3 { font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+  button, summary, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  ::selection { background: var(--marker); color: #17212f; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
