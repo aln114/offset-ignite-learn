@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NoteEditor, QuickCheck, ReadButton } from "@/components/sections/lesson-tools";
+import { OpenerGuess } from "@/components/sections/opener";
 import { ProblemList } from "@/components/sections/problems";
 import { CourseNav, LessonAside } from "@/components/sections/lesson-rails";
+import { ToyBox } from "@/components/toys";
 import { card, textLink } from "@/components/ui/button";
 import { LessonBody } from "@/components/ui/lesson-body";
 import { labs } from "@/data/labs";
+import { openers } from "@/data/openers";
 import { site } from "@/data/site";
 import { allLessons, lessonId, trackGroups } from "@/data/tracks";
 import { anchor } from "@/lib/anchor";
@@ -39,6 +42,7 @@ export default async function LessonPage({ params }: Props) {
     "@context": "https://schema.org", "@type": "LearningResource", name: lesson.title, description: lesson.summary,
     url: `${site.url}${href}`, inLanguage: "en", isAccessibleForFree: true, timeRequired: `PT${lesson.minutes}M`, educationalLevel: lesson.level,
   };
+  const opener = openers[id];
   const board = toBoardTrack(track);
   const group = trackGroups.find((item) => item.tracks.includes(track));
   const siblings = {
@@ -46,6 +50,7 @@ export default async function LessonPage({ params }: Props) {
     tracks: (group?.tracks ?? []).filter((item) => item.id !== track.id).map((item) => ({ id: item.id, title: item.title })),
   };
   const headings = [
+    ...(opener ? [{ id: "try-it", title: opener.toyTitle }, { id: "explained", title: "How it works" }] : []),
     ...lesson.body.flatMap((block) => (block.type === "heading" ? [{ id: anchor(block.text), title: block.text }] : [])),
     ...(lesson.practice ? [{ id: "practice", title: "Practice problems" }] : []),
     { id: "check-yourself", title: "Check yourself" },
@@ -60,6 +65,16 @@ export default async function LessonPage({ params }: Props) {
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c") }} />
           <h1 className="text-3xl sm:text-4xl">{lesson.title}</h1>
           <p className="mt-2 text-soft">{track.title}, {lesson.minutes} minute read, {lesson.level} level</p>
+          {opener && (
+            <>
+              <div className="mt-6"><OpenerGuess key={id} opener={opener} /></div>
+              <section aria-labelledby="try-it" className="mt-6">
+                <h2 id="try-it" className="mb-4 text-2xl">{opener.toyTitle}</h2>
+                <ToyBox key={id} id={opener.toy} />
+              </section>
+              <h2 id="explained" className="mt-10 text-2xl">How it works</h2>
+            </>
+          )}
           <div className="mt-6 max-w-[70ch] text-[1.0625rem]"><LessonBody blocks={lesson.body} /></div>
           {lab && <p className="mt-8">Try it yourself: <Link href={lab.href} className={textLink}>{lab.title}</Link></p>}
           {lesson.practice && (
