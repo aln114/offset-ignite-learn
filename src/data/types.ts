@@ -53,20 +53,6 @@ export type Level = "beginner" | "intermediate" | "advanced";
 /** A coding problem on another site. Only its name and address are stored here. */
 export interface Problem { slug: string; name: string; level: "easy" | "medium" | "hard" }
 
-export type ToyId = "cluster" | "kafka" | "docker" | "git" | "sql" | "iam" | "spring" | "jvm";
-
-/** What a lesson starts with, before any explanation: a story, a guess, and something to try. */
-export interface Opener {
-  story: string;
-  question: string;
-  options: string[];
-  /** Index into `options`. */
-  answer: number;
-  why: string;
-  toy: ToyId;
-  toyTitle: string;
-}
-
 export interface Lesson {
   slug: string;
   title: string;

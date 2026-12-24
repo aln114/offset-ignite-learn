@@ -31,7 +31,6 @@ npm run build
 | Colours | `src/app/globals.css` |
 | Lessons and interview questions | `src/data/tracks/` |
 | Practice problems | `practice` in each lesson, in `src/data/tracks/dsa-*.ts` |
-| Story, guess and simulation beside a lesson | `src/data/openers.ts`; the simulations are in `src/components/toys/`, and their rules in `src/lib/toys.ts` |
 | Animations | `src/data/animations.ts` for the steps, `src/components/sections/step-player.tsx` for the look |
 | Beginner and career paths | `src/data/paths.ts` |
 | Request flow: stops and stories | `src/data/flow.ts` |
