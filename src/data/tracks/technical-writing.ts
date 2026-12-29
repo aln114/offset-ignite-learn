@@ -1,5 +1,7 @@
 import { code, heading, list, note, text } from "../blocks";
 import type { Track } from "../types";
+import { technicalWritingMore } from "./more/technical-writing";
+import { technicalWritingDetail } from "./detail/technical-writing";
 
 export const technicalWriting: Track = {
   id: "technical-writing",
@@ -199,6 +201,8 @@ After    Search misses products when the customer types an accent
         why: "Those are the first three things a helper would ask. With them in the first message, the reply can be an answer.",
       },
     },
+    ...technicalWritingMore,
+    ...technicalWritingDetail,
   ],
   questions: [
     { id: "write-1", question: "How would you explain a technical problem to someone without a technical background?", answer: ["Start with the effect on them or their customers, then what you recommend, and only as much of the cause as they need to decide. Leave out names of systems they do not know.", "A comparison can help if it is accurate. Check that you were understood by asking what they will do next, not \"is that clear?\""], followUp: "Can you explain what a cache is, in three sentences, to a shop owner?" },

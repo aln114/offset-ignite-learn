@@ -1,5 +1,5 @@
 import type { BoardLesson } from "./board-types";
-import { addDays, dayKey, parseDay, type Progress, type Rating } from "./progress";
+import { addDays, dayKey, parseDay, reviewDay, type Progress, type Rating } from "./progress";
 
 /** Days until a question comes back, by how it felt last time. */
 export const reviewAfter: Record<Rating, number> = { shaky: 2, okay: 7, solid: 30 };
@@ -22,7 +22,21 @@ export function dueQuestions(progress: Progress, today: Date): string[] {
 export const dueChecks = (progress: Progress, today: Date): string[] =>
   Object.keys(progress.missedOn).filter((id) => isDue(progress.missedOn[id] ?? "", CHECK_AFTER, today));
 
-/** Lessons of the chosen path, or of the full course. */
+/** Lessons to recall today: read ones whose waiting time is over, and those with a missed question. The longest overdue come first. */
+export function dueLessons(progress: Progress, today: Date): string[] {
+  const now = dayKey(today);
+  const days = new Map(dueChecks(progress, today).map((id) => [id, dayKey(addDays(parseDay(progress.missedOn[id] ?? ""), CHECK_AFTER))]));
+  for (const id of progress.read) {
+    const day = reviewDay(progress, id);
+    if (day && day <= now && day < (days.get(id) ?? "9999")) days.set(id, day);
+  }
+  return [...days].sort(([, a], [, b]) => a.localeCompare(b)).map(([id]) => id);
+}
+
+/** The chosen path. Readers who chose none follow the first one, which holds every lesson. */
+export const pathOf = <T extends { id: string }>(paths: T[], id: string): T | undefined => paths.find((path) => path.id === id) ?? paths[0];
+
+/** Lessons of the chosen path, or every lesson in the order of the first path. */
 export function lessonOrder(data: { lessons: BoardLesson[]; paths: { id: string; lessonIds: string[] }[] }, pathId: string): BoardLesson[] {
   const path = data.paths.find((item) => item.id === pathId);
   return path ? path.lessonIds.flatMap((id) => data.lessons.filter((lesson) => lesson.id === id)) : data.lessons;

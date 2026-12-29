@@ -24,7 +24,7 @@ export default async function PathPage({ params }: PageProps<"/paths/[path]">) {
     <>
       <p className="mb-3"><Link href="/paths" className={textLink}>All paths</Link></p>
       <PageHeader title={path.title}>{path.audience} {path.summary}</PageHeader>
-      <PathActions path={path} />
+      <PathActions path={path} first={path.id === boardPaths[0]?.id} />
       <h2 className="mb-4 text-2xl">The steps</h2>
       <PathSteps path={path} />
     </>

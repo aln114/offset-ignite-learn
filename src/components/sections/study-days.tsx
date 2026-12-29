@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { card, field, primaryButton, textLink } from "@/components/ui/button";
+import { card, field, primaryButton, quietButton, textLink } from "@/components/ui/button";
 import type { ScheduleData } from "@/lib/board";
 import type { BoardLesson } from "@/lib/board-types";
 import { addDays, dayKey, goals, longestStreak, streak, type Progress } from "@/lib/progress";
-import { dueChecks, dueQuestions, finishDate, lessonOrder, weekPlan, type PlanDay } from "@/lib/schedule";
+import { dueLessons, dueQuestions, finishDate, lessonOrder, pathOf, weekPlan, type PlanDay } from "@/lib/schedule";
 import { updateProgress, useProgress } from "@/lib/use-progress";
 import { Tick } from "./path-steps";
 
@@ -50,29 +50,23 @@ export function TodayCard({ data }: { data: ScheduleData }) {
 }
 
 /** What is due for a second look. */
-export function ReviewCard({ lessons }: { lessons: BoardLesson[] }) {
+export function ReviewCard() {
   const { progress, ready } = useProgress();
   const today = new Date();
   const questions = ready ? dueQuestions(progress, today).length : 0;
-  const checks = ready ? dueChecks(progress, today).flatMap((id) => lessons.filter((lesson) => lesson.id === id)) : [];
+  const lessons = ready ? dueLessons(progress, today).length : 0;
   return (
     <section aria-labelledby="review" className={`${card} p-5 sm:p-6`}>
       <h2 id="review" className="text-xl">Time to review</h2>
-      {questions + checks.length === 0 ? (
-        <p className="mt-2 text-soft">Nothing is due today. Shaky answers come back after 2 days, okay ones after a week, and solid ones after a month.</p>
+      {questions + lessons === 0 ? (
+        <p className="mt-2 text-soft">Nothing is due today. Every lesson you read comes back after a day, a week and a month, with one question. Interview questions come back sooner when they felt shaky.</p>
       ) : (
         <>
           <p className="mt-1 text-soft">A second look after a few days is what makes it stick.</p>
-          {questions > 0 && <Link href="/interview?show=due" className={`${primaryButton} mt-4`}>Review {questions} {questions === 1 ? "question" : "questions"}</Link>}
-          {checks.length > 0 && (
-            <>
-              <h3 className="mt-4 font-bold">Quick checks to try again</h3>
-              <ul className="mt-1">
-                {checks.slice(0, 4).map((lesson) => <li key={lesson.id} className="py-1.5"><Link href={`${lesson.href}#check-yourself`} className={textLink}>{lesson.title}</Link></li>)}
-                {checks.length > 4 && <li className="py-1.5 text-soft">and {checks.length - 4} more</li>}
-              </ul>
-            </>
-          )}
+          <div className="mt-4 flex flex-wrap gap-3">
+            {lessons > 0 && <Link href="/review" className={primaryButton}>Recall {lessons} {lessons === 1 ? "lesson" : "lessons"}</Link>}
+            {questions > 0 && <Link href="/interview?show=due" className={lessons > 0 ? quietButton : primaryButton}>Review {questions} interview {questions === 1 ? "question" : "questions"}</Link>}
+          </div>
         </>
       )}
     </section>
@@ -83,7 +77,7 @@ const set = (change: Partial<Progress>) => updateProgress((current) => ({ ...cur
 
 export function PlanSettings({ data }: { data: ScheduleData }) {
   const { progress, ready } = useProgress();
-  const known = data.paths.some((path) => path.id === progress.path) ? progress.path : "";
+  const known = pathOf(data.paths, progress.path)?.id ?? "";
   const end = ready ? finishDate(lessonOrder(data, known), progress, new Date()) : null;
   return (
     <section aria-labelledby="settings" className={`${card} p-5 sm:p-6`}>
@@ -91,7 +85,6 @@ export function PlanSettings({ data }: { data: ScheduleData }) {
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
         <label className="font-bold">Follow
           <select value={known} disabled={!ready} onChange={(event) => set({ path: event.target.value })} className={`${field} mt-1 font-normal`}>
-            <option value="">The full course</option>
             {data.paths.map((path) => <option key={path.id} value={path.id}>{path.title}</option>)}
           </select>
         </label>

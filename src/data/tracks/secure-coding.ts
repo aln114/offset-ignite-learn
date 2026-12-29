@@ -1,5 +1,7 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { secureCodingMore } from "./more/secure-coding";
+import { secureCodingDetail } from "./detail/secure-coding";
 
 export const secureCoding: Track = {
   id: "secure-coding",
@@ -205,6 +207,8 @@ log.info("Password changed for {}", customer.email());              // now the l
         why: "The database decrypts data for every account that is allowed to read it. Storage encryption protects against stolen disks and files.",
       },
     },
+    ...secureCodingMore,
+    ...secureCodingDetail,
   ],
   questions: [
     { id: "sec-1", question: "What is on the OWASP Top 10, and how do you use it?", answer: ["It lists the most important risks for web applications. The 2025 edition begins with broken access control, security misconfiguration and software supply chain failures, followed by cryptographic failures and injection.", "It is a starting point for training and reviews, not a complete standard. For requirements you can check, use OWASP's verification standard, ASVS."], followUp: "Which of these risks would worry you most in your last project?" },

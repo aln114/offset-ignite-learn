@@ -5,6 +5,7 @@ import { card, quietButton, textLink } from "@/components/ui/button";
 import { Inline } from "@/components/ui/inline";
 import { PrintButton } from "@/components/ui/print-button";
 import { cheatSheets } from "@/data/cheat-sheets";
+import { sheetsOf } from "@/data/sheets";
 import { site } from "@/data/site";
 import { findTrack, tracks } from "@/data/tracks";
 import { pageMetadata } from "@/lib/metadata";
@@ -25,7 +26,7 @@ export default async function CheatSheetPage({ params }: PageProps<"/cheat-sheet
     <>
       <p className="mb-3 print:hidden"><Link href="/cheat-sheets" className={textLink}>All cheat sheets</Link></p>
       <h1 className="text-3xl sm:text-4xl print:text-2xl">{track.title} cheat sheet</h1>
-      <div className="my-6 flex flex-wrap gap-3 print:hidden"><PrintButton /><Link href={`/learn/${track.id}`} className={quietButton}>Go to the lessons</Link></div>
+      <div className="my-6 flex flex-wrap gap-3 print:hidden"><PrintButton /><Link href={`/learn/${track.id}`} className={quietButton}>Go to the lessons</Link>{sheetsOf(track.id).map((full) => <Link key={full.id} href={`/cheat-sheets/full/${full.id}`} className={quietButton}>Full sheet: {full.title}</Link>)}</div>
       <div className="gap-4 md:columns-2 print:mt-3 print:columns-2 print:gap-4 print:pr-1 print:text-[9.5pt] print:leading-tight">
         {sheet.sections.map((section) => (
           <section key={section.title} aria-label={section.title} className={`${card} mb-4 break-inside-avoid p-5 print:mb-2.5 print:p-2.5`}>

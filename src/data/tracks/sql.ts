@@ -1,11 +1,16 @@
 import { code, heading, list, note, text } from "../blocks";
 import type { Track } from "../types";
+import { sqlBasics, sqlDeeper } from "./more/sql";
+import { sqlDetail } from "./detail/sql";
+import { sqlFirstDetail } from "./detail/sql-first";
 
 export const sql: Track = {
   id: "sql",
   title: "SQL",
   description: "Joins, grouping, indexes and locks: the database knowledge that backend work and interviews both lean on.",
   lessons: [
+    ...sqlFirstDetail,
+    ...sqlBasics,
     {
       slug: "joins-without-guessing",
       title: "Joins without guessing",
@@ -198,6 +203,8 @@ WHERE id = 7 AND seats_left > 0;`),
         why: "The condition did not match, so nothing was booked. The application must check the row count and tell the user.",
       },
     },
+    ...sqlDeeper,
+    ...sqlDetail,
   ],
   questions: [
     { id: "sql-1", question: "In what order does a SELECT statement logically run?", answer: ["`FROM` and joins first, then `WHERE`, `GROUP BY`, `HAVING`, `SELECT` with its window functions, then `ORDER BY` and finally `LIMIT`.", "This explains two common errors: an alias from `SELECT` is not available in `WHERE`, and a window function cannot be filtered without an outer query."], followUp: "Why can `ORDER BY` use an alias when `WHERE` cannot?" },

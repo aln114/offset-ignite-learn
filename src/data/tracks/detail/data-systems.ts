@@ -1,0 +1,360 @@
+import { code, heading, list, note, text } from "../../blocks";
+import type { Lesson } from "../../types";
+
+export const dataSystemsDetail: Lesson[] = [
+  {
+    slug: "models-and-query-languages",
+    title: "Data models and query languages",
+    summary: "Compare documents, tables and graphs, look back at older models, and read queries for networks of facts.",
+    level: "intermediate",
+    minutes: 11,
+    body: [
+      text("How you picture data decides which questions are easy."),
+      heading("Documents or tables"),
+      text("A CV has one person and several jobs and schools. As a document, everything lies together: one read, a structure like the objects in your program. In tables, it is spread over several."),
+      text("But when many people name the same city or school, store a number and not the text: one spelling, easy to change, translatable. Now you need joins, and tables are better at this."),
+      list(
+        "A document database checks the form when reading, and a table when writing. The first fits when items really differ.",
+        "Large documents are read and usually written as a whole, so keep them small.",
+      ),
+      text("Today the two meet: tables can hold JSON, and some document databases can join."),
+      text("In the 1970s, records hung in a tree, and later in a network. Programs had to follow paths by hand, and each change of structure broke them. Tables put an end to it, because a query planner finds the path."),
+      heading("Say what, not how"),
+      code("Two ways", `
+// how: step by step
+for (Plant p : plants) if (p.family().equals("rose")) result.add(p);
+-- what: the engine may choose an index or work in parallel
+select * from plants where family = 'rose';`),
+      text("Between them lies map and reduce: one function picks pieces from each record, and another adds up those with the same key. Both must be pure, so that they can be repeated."),
+      heading("Graphs"),
+      text("When everything may be connected with everything, think in points and lines: people, places, streets, web pages."),
+      list(
+        "Property graph: points and lines have a kind and properties. In tables, that would be one for points and one for lines.",
+        "Triples: subject, relation, object. `(asha, livesIn, pune)`.",
+      ),
+      code("Who studied in India and works in Europe? (Cypher)", `
+MATCH (p:Person)-[:STUDIED_IN]->()-[:WITHIN*0..]->(:Place {name: 'India'}),
+      (p)-[:WORKS_IN]->()-[:WITHIN*0..]->(:Place {name: 'Europe'})
+RETURN p.name`),
+      text("`*0..` means any number of steps. SQL can do it too, with `with recursive`, but it takes many more lines. SPARQL asks for triples in a similar way. Datalog builds rules from rules: \"X is within Z if X is within Y and Y is within Z\"."),
+      note("Other shapes have their own systems: genes, measurements from physics, full text."),
+    ],
+    check: {
+      question: "When is a document better than tables?",
+      options: ["With many links between items", "When data forms a tree and is usually read whole", "When everything must be joined", "Always"],
+      answer: 1,
+      why: "One read brings everything. With many connections, this advantage is gone.",
+    },
+  },
+  {
+    slug: "warehouses-columns-and-encodings",
+    title: "Warehouses, columns and encodings",
+    summary: "Design a star of tables, keep history of changes, squeeze columns, and read how schemas evolve byte by byte.",
+    level: "advanced",
+    minutes: 11,
+    body: [
+      text("Reports read millions of rows and few columns. They need another shape."),
+      heading("Star"),
+      text("In the middle stands the fact table: one row for each sale, with keys and numbers. Around it are dimensions: product, shop, customer, date. Even dates get a table, so that you can ask for holidays. If dimensions are split further, it is called a snowflake. Stars are easier."),
+      list(
+        "Decide the grain first: one row is one item on one receipt.",
+        "Dimensions change: a customer moves. Overwrite (history is lost), add a new row with \"valid from\" and \"to\" (history stays), or keep the previous value in an extra column.",
+        "Loading: extract, transform, load. Or load first and transform inside.",
+      ),
+      heading("Columns"),
+      text("Each column has its own file, all in the same order. A query reads only what it needs."),
+      code("Squeeze a column", `
+shop: 12 12 12 12 40 7 7 7
+bitmap for 7:   0 0 0 0 0 1 1 1   ->  5 zeros, 3 ones
+bitmap for 12:  1 1 1 1 0 0 0 0   ->  0 zeros, 4 ones, rest zeros
+in (7, 12):    OR of the two bitmaps`),
+      list(
+        "Sort rows by what is asked most, often the date. The first sorted column shrinks best. Copies can have different orders.",
+        "Work goes through small blocks that fit in the processor's cache.",
+        "New rows go to memory first and are merged into files later.",
+        "A cube holds sums in advance, for example per product and day. Very fast, but only for these questions.",
+      ),
+      heading("Records in bytes"),
+      code("The same record in several forms", `
+{"name":"Asha","seat":42}     JSON, 25 bytes
+tag number + type + length + value              with numbered fields, about 8 bytes
+length + value + value, in schema order         without any numbers, still smaller`),
+      list(
+        "With numbered fields (Protocol Buffers, Thrift): names may change, numbers never. New fields must be optional or have a default. Never use an old number again.",
+        "Without numbers (Avro): the reader needs the writer's schema. Both are compared by name. Only fields with a default may be added or removed. The schema stands at the start of the file, or a version number leads to it.",
+      ),
+      text("Forward compatible: old code reads new data. Backward compatible: new code reads old data. If old code reads a record, changes it and writes it back, it must keep unknown fields."),
+      text("Data outlives code. A row from five years ago still has its old form, so your program must be able to read all of them."),
+      note("JSON has no difference between whole numbers and others. Above 2 to the power of 53, digits can change in JavaScript. Send long ids as text."),
+    ],
+    check: {
+      question: "A field with number 4 was removed from a message. What may you do with 4?",
+      options: ["Use it for something new", "Never use it again", "Use it for the same name with another type", "Give it to the first field"],
+      answer: 1,
+      why: "Old data still contains 4 with its old meaning.",
+    },
+  },
+  {
+    slug: "replication-and-partitions-in-detail",
+    title: "Copies and pieces in detail",
+    summary: "Trace how changes are copied, repair lagging copies, merge conflicting writes, and move data between machines.",
+    level: "advanced",
+    minutes: 12,
+    body: [
+      text("Copies and pieces solve different problems and are usually combined: each piece has several copies."),
+      heading("How copies are fed"),
+      list(
+        "Statements: short, but `now()` or random numbers differ.",
+        "The storage log: exact, but tied to one version.",
+        "Rows: \"this row now looks like that\". Works between versions, and other systems can listen.",
+        "Triggers and your own code: flexible, and slower.",
+      ),
+      text("A new copy starts from a snapshot with a position in the log, then reads what came after. After a break, it goes on from its last position."),
+      text("When the leader fails, others choose the most current copy. Dangers: missing last writes, numbers given twice, two leaders at once, and a time limit that is too short, so that load alone causes a change."),
+      heading("Behind time"),
+      list(
+        "Own changes: read things a user can edit from the leader, or for a minute after a change.",
+        "No jumping back in time: one user always reads from the same copy.",
+        "Order: a question and its answer must appear in order, so put related writes in the same piece.",
+      ),
+      heading("Several leaders"),
+      text("Useful with several data centres, devices without network, and editing together. Copies pass changes in a circle, a star, or each to each. Each change carries the numbers of all it has passed, so that it does not go round for ever. Two people change the same thing at the same moment:"),
+      list(
+        "Avoid it: each record has its home leader.",
+        "The last one wins: simple, and loses data.",
+        "Keep both, and let the program or a person decide.",
+        "Special data types that merge by themselves, such as counters and sets.",
+      ),
+      heading("No leader"),
+      text("Write to several, read from several. With n copies, w confirmations for writing and r answers for reading, `w + r > n` means that at least one answer is new."),
+      list(
+        "When reading, an old copy is noticed and repaired. In the background, copies are compared.",
+        "If home copies are not reachable, others keep the write for a while and pass it on later. This is a loose quorum: more available, less certain.",
+      ),
+      text("Even then, some reads can be old: two writes at the same time, a write that succeeded only in part, or a copy restored from an old state."),
+      heading("Which came first?"),
+      text("Each copy counts. A write brings the counters that it has seen. If one set of counters is at least as large everywhere, it is newer. Otherwise, both happened without knowing of each other and are kept as siblings. Deleting needs a mark, or the deleted thing comes back when merging."),
+      heading("Pieces"),
+      list(
+        "By range of keys: good for \"from to\", but today's date makes one piece hot.",
+        "By hash: even, but ranges are lost. A mixture: hash of the user, then sorted by time.",
+        "A single famous key: add a random digit to it and read all ten when reading.",
+        "A second index can be local in each piece (writing is easy, reading asks all) or divided by its own value (reading is easy, writing touches several and lags).",
+      ),
+      heading("Moving"),
+      text("Never `hash mod number of machines`, because nearly everything would move. Better: many more pieces than machines, for example 1,000 for 10, and whole pieces move. Or split pieces when they get large. Let a person confirm large moves, since an overloaded machine can look dead."),
+      text("Who knows where a piece is? The machines tell each other, a router asks, or the client knows. A coordination service such as ZooKeeper often holds the list."),
+    ],
+    check: {
+      question: "n = 5, w = 3. Which r is the smallest for overlapping?",
+      options: ["2", "3", "4", "5"],
+      answer: 1,
+      why: "3 + 3 = 6 > 5. With 2 it would be exactly 5, and the two groups could miss each other.",
+    },
+  },
+  {
+    slug: "isolation-consistency-and-consensus",
+    title: "Isolation, order and agreement",
+    summary: "Compare the ways to true isolation, tell order from causality, and see what agreement can and cannot do.",
+    level: "advanced",
+    minutes: 13,
+    body: [
+      text("Most faults here appear only under load. Clear words help to see them beforehand."),
+      heading("What the four letters say"),
+      text("All or nothing, rules kept, no disturbance, and nothing lost. The second is mostly your program's duty. \"All or nothing\" means that you may simply try again. But be careful: the answer may be lost although the work was done."),
+      heading("Three ways to real isolation"),
+      list(
+        "Really one after another, on one thread. All data is in memory, and each transaction is a short stored procedure. With pieces, each has its own thread.",
+        "Two-phase locking: readers block writers and the reverse, and locks stay until the end. Safe, and slow. For \"is this room free at noon?\", the row does not exist yet. So lock an area of the index.",
+        "Serializable snapshot isolation: all work on snapshots without waiting. The database notices if a decision was based on something that has changed, and stops one of them. Good when conflicts are rare.",
+      ),
+      text("If you cannot find a row to lock, you can create rows for it, for example one per room and quarter of an hour. Do this only as a last resort."),
+      heading("Time"),
+      list(
+        "Clocks for time of day may jump back. For durations, use `System.nanoTime()`.",
+        "\"The last one wins\" by clock can lose newer data if a clock is slow.",
+        "Clock readings are ranges and not points. Some systems wait until the range is over.",
+        "A program can stand still for seconds and not notice. If it had a lease, it may have run out. So the lock service gives a growing number, and the storage refuses lower ones.",
+      ),
+      text("What can you assume? Networks with limits, almost always limits, or none. Machines that stop, that come back, or that lie. Protecting against liars (Byzantine faults) is for aircraft and systems without trust. Checksums are enough for most."),
+      text("An algorithm needs two things: nothing bad ever happens, and something good happens in the end."),
+      heading("How strong?"),
+      list(
+        "Linearizable: it looks like a single copy. Once somebody has seen the new value, all see it. Needed for locks and unique names. It costs waiting, and when the network splits, one side must stop.",
+        "Causal: the answer comes after its question. Everything else may be in any order. It is the strongest that does not suffer when the network splits.",
+      ),
+      text("Simple counters give an order that fits causality: take the largest number you have seen, and add one. But only afterwards do you know the complete order, which is too late for \"is this name free?\"."),
+      heading("Agreement"),
+      text("Total order broadcast: all receive the same messages in the same order. From it, you can build locks, unique names and copies, and the reverse. It is the same problem as agreeing on one value."),
+      list(
+        "Two-phase commit: first \"can you?\", then \"do it\". After \"yes\", a participant may not change its mind. If the coordinator fails then, locks remain. Across different systems (XA), this is a real operational burden.",
+        "Real consensus chooses a leader with a number for each period. A leader first asks a majority whether there is a higher number. More than half must live, so 3 machines bear 1 failure and 5 bear 2.",
+      ),
+      text("Do not write this yourself. Services such as ZooKeeper and etcd offer locks, growing numbers, notices of failure and watching for changes. They are for small, slow data."),
+    ],
+    check: {
+      question: "Why does a lock with a lease also need a growing number?",
+      options: ["For sorting", "A paused owner may write after its lease has ended", "To save memory", "For encryption"],
+      answer: 1,
+      why: "Storage remembers the highest number and refuses the late write.",
+    },
+  },
+  {
+    slug: "batch-and-stream-details",
+    title: "Batch and stream in detail",
+    summary: "Choose join methods for large files, handle time and failures in streams, and think about the people in the data.",
+    level: "advanced",
+    minutes: 12,
+    body: [
+      text("Large amounts of data are worked through in the same few ways, whatever the tool is called."),
+      heading("The idea from the shell"),
+      text("`sort | uniq -c | sort -rn` works on files larger than memory, because `sort` uses the disk. Small tools with one common form of data can be combined. Distributed batch systems do the same with files spread over many machines: input stays unchanged, and output is new."),
+      list(
+        "Map: take each record, give key and value. Runs where the data lies.",
+        "Shuffle: sort by key and bring equal keys together.",
+        "Reduce: work through all values of a key.",
+      ),
+      code("Joining", `
+sort-merge     both sides sorted by key, works always
+broadcast      small side fits in memory: every worker gets all of it
+partitioned    both cut in the same way: join piece by piece
+hot key        spread the famous key over several workers, copy the other side to them`),
+      text("Newer engines plan the whole flow, keep intermediate results in memory, and recalculate what is lost. Then each step must give the same result when repeated. For graphs, each point keeps its state and sends messages to neighbours round by round, until nobody has anything to say."),
+      text("Do not write results one by one into a live database. Build a complete file and switch to it. If something was wrong, switch back."),
+      heading("Streams"),
+      list(
+        "A queue deletes what was handled. A log keeps it, and each reader has a position. A log on disk can hold days.",
+        "Compaction keeps the last value for each key. So a log can hold a complete table, and new systems can start from it.",
+        "Listening to a database's changes is better than writing to two systems, which sooner or later differ.",
+      ),
+      heading("Time"),
+      text("Use the time of the event and not of the arrival. Late ones: drop and count, or publish a correction. Phones have wrong clocks, so note three times: event by the device, sending by the device, arrival at the server."),
+      text("Windows: tumbling (one after another), hopping (overlapping), sliding (all within a distance), session (until a pause)."),
+      text("Joins: stream with stream within a time, stream with table (keep a copy that follows changes), table with table (a view that stays current). If the tax rate changes, the result depends on the moment, so give each version a number."),
+      text("Failures: small batches, saved checkpoints, transactions, or steps that may be repeated."),
+      heading("Joining it all"),
+      text("No single product does everything. A log connects them: the database is the source, and the search index, cache and reports follow. Keeping two separate code paths, one for batch and one for stream, doubles the work. One engine for both is better."),
+      text("Correct from end to end: a number created by the user's device goes through all steps, and only the last can truly prevent doubles. Lower layers help, but cannot do it alone. \"Timely\" may be weak, but \"not lost and not wrong\" may not. Many businesses accept a mistake and apologise: an overbooked seat, a refund. Check your data regularly, because even disks and programs err."),
+      heading("People"),
+      text("Programs that predict can repeat old injustice while looking neutral. Who can object? Asking for consent means little if nobody can say no. Data is also a danger: collect less, delete early, and think about who may own it tomorrow."),
+    ],
+    check: {
+      question: "A table of 50 MB is joined with one of 5 TB. Which method?",
+      options: ["Sort both", "Give every worker a copy of the small one", "Nested loops over the network", "Ask a database for each row"],
+      answer: 1,
+      why: "The small one fits into memory, and the large one need not move.",
+    },
+  },
+  {
+    slug: "time-order-and-the-shape-of-systems",
+    title: "Time, order and the shape of data systems",
+    summary: "Version vectors, clocks that lie, joins in big jobs, and how to build one system out of many parts, with care for people.",
+    level: "advanced",
+    minutes: 13,
+    body: [
+      text("These are the ideas behind the tools of the other lessons."),
+      heading("Which came first?"),
+      text("Without a common clock, you can still know what depends on what."),
+      list(
+        "Lamport clock: every node counts, sends its counter along, and continues from the larger one. This gives one order for all events, but does not say whether two were independent.",
+        "Version vector: one counter for each node. A is older than B if all its counters are at most as large. If each has a larger one somewhere, they happened at the same time, and somebody must join them.",
+      ),
+      code("Two people change a basket at the same time", `
+start            {a:1}        [milk]
+phone (node a)   {a:2}        [milk, bread]
+laptop (node b)  {a:1, b:1}   [milk, eggs]
+neither is larger: join them -> {a:2, b:1}  [milk, bread, eggs]`),
+      text("Deleting needs a mark (tombstone), or the join brings the deleted thing back."),
+      heading("Clocks lie"),
+      text("Quartz clocks drift by seconds a day. The network time protocol can jump back. A leap second once made a minute of 61 seconds, and programs crashed. Big companies spread it over a day (smearing). So measure lengths with a monotonic clock, and do not use \"the later time wins\" for important data."),
+      heading("From memory to disk"),
+      text("In an LSM store, new data goes to a log and into a sorted tree in memory, the memtable. When it is full, it becomes a sorted file, an SSTable. In the background, files are merged. A Bloom filter avoids looking into files that surely lack the key."),
+      heading("Locks for things that do not exist yet"),
+      text("\"No doctor may leave if only one is on call\": two transactions check at the same time, and both leave. A lock on existing rows is not enough if the rule is about rows that may appear. A predicate lock covers a condition. An index-range lock covers a part of the index, a little more than needed, but quick."),
+      heading("Joins in large jobs"),
+      list(
+        "Sort-merge: both sides are divided and sorted by the key, then merged.",
+        "Broadcast hash: the small side is sent to every worker and kept in memory. The large side stays where it is.",
+        "Partitioned hash: both sides are divided in the same way, and each worker joins its part.",
+      ),
+      text("One key with half of all rows (a celebrity) overloads one worker. Spread this key over several workers, and send its partner to all of them."),
+      text("Graphs: in the Pregel model, each node gets messages, calculates and sends new ones, round by round, until nobody has anything to say."),
+      heading("Warehouses"),
+      text("A star has one large table of facts (each sale) and small tables around it (day, product, shop). In a snowflake, these are divided further. Columns are stored together and compressed: sorted columns shrink to \"value, how often\"."),
+      heading("Batch and stream"),
+      text("The lambda architecture calculates everything twice: slowly and exactly in batch, quickly and roughly in a stream. Two programs for one result are a burden. The kappa idea keeps only the stream and replays the log when the logic changes."),
+      heading("A database turned inside out"),
+      text("An index, a cache, a search engine and a warehouse are all views derived from the same changes. Put the changes into one log, and let each system follow it. Then each can be replaced or rebuilt."),
+      text("From end to end: a unique number for the request, given at the button, protects you from double execution. No layer in between can do this alone."),
+      text("Ask which promise you need: being up to date can wait, but being correct cannot. Sometimes an apology is a business rule: an airline sells some seats twice."),
+      text("Check: recount from time to time, and compare copies. Trust, and look."),
+      heading("People in the data"),
+      list(
+        "A model learns from the past, also its injustice. An address can stand in for origin.",
+        "A prediction can make itself true: no loan, therefore no recovery.",
+        "Data collected for one purpose is soon used for another. Try reading \"data\" as \"surveillance\" in your plans and see how they sound.",
+      ),
+      text("Collect little, delete early, explain decisions, and let people object."),
+    ],
+    check: {
+      question: "Version vectors {a:3, b:1} and {a:2, b:2}. What do you know?",
+      options: ["The first is newer", "The second is newer", "They happened independently", "They are equal"],
+      answer: 2,
+      why: "Each is larger in one place, so neither includes the other.",
+    },
+  },
+  {
+    slug: "names-and-numbers-of-data-systems",
+    title: "Vector clocks, locks and joins by name",
+    summary: "The usual names for ideas you already know, so that you can read the manuals of any database.",
+    level: "advanced",
+    minutes: 10,
+    body: [
+      text("You have met most of these ideas. Here are the names under which you find them."),
+      heading("Copies"),
+      list(
+        "Vector clock: the general form of a version vector, with one counter for each writer.",
+        "Read repair: a reader notices an old copy and sends it the new value. Anti-entropy: a background job compares copies, with a tree of hashes (Merkle tree), so that only differences travel.",
+        "Sloppy quorum and hinted handoff: if the right nodes are away, others take the write and hand it over later.",
+        "CRDT: a data type whose copies can always be joined, such as a counter for each node that only grows.",
+        "Split brain: two nodes both think they are the leader. A growing number (fencing token) lets the storage refuse the old one.",
+      ),
+      heading("Isolation"),
+      list(
+        "MVCC: each write makes a new version, and readers see the one that was valid when they began.",
+        "Two-phase locking (2PL): first only take locks, then only release them. Readers and writers block each other, and deadlocks occur.",
+        "SSI: let everybody work, notice conflicts, and stop one at the commit.",
+        "Phantom: a row that appears in your condition after you have looked.",
+        "Write skew: two transactions read the same and change different things, and together break a rule.",
+      ),
+      heading("Promises"),
+      list(
+        "Linearizable: as if there were one copy. Serializable: as if transactions ran one after another. They are different, and \"strict serializable\" is both.",
+        "CAP: when the network is cut, choose between answering and being right. Without a cut, there is still a choice between speed and being right.",
+        "Consensus: Raft, Paxos, Zab. More than half must agree, so three nodes survive one failure and five survive two.",
+      ),
+      heading("Storage and analysis"),
+      list(
+        "Write-ahead log: write the change first in a log, then in the tables.",
+        "Compaction, size-tiered or levelled: how files of an LSM store are merged. The first writes less, the second reads faster and needs less space.",
+        "Snowflake schema: a star whose dimensions are divided again. Materialized view: a stored result. Data cube: sums for all combinations.",
+        "Run-length encoding: \"7 times India\" in place of seven entries.",
+      ),
+      heading("Moving data"),
+      list(
+        "CDC, change data capture: read the database's log and pass the changes on.",
+        "Backpressure: a full receiver slows the sender down.",
+        "Watermark: \"I believe that nothing older than 12:05 will come.\" Late data goes to a correction or is dropped.",
+        "Unbundling: use the parts of a database (index, log, cache) as separate systems, joined by a log of events.",
+      ),
+      heading("Bias and trust"),
+      text("Bias in the data becomes bias in decisions. Test results separately for groups, keep the reason for each decision, and give people a way to object. Keep data only as long as its purpose lasts."),
+    ],
+    check: {
+      question: "A node thinks it is still the leader after a long pause. What stops it from writing?",
+      options: ["A faster clock", "A fencing token that the storage checks", "A larger heap", "Read repair"],
+      answer: 1,
+      why: "The new leader has a larger number, so the storage refuses the old one.",
+    },
+  },
+];

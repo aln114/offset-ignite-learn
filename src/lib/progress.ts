@@ -7,13 +7,18 @@ export interface Progress {
   days: string[];
   notes: Record<string, string>;
   ratings: Record<string, Rating>;
-  /** Ids of solved SQL practice tasks. */
+  /** Ids of solved SQL and Java practice tasks. The Java ones begin with "java-". */
   solved: string[];
   /** Day each lesson was marked as read, each question rated, and each quick check missed. */
   readOn: Record<string, string>;
   ratedOn: Record<string, string>;
   missedOn: Record<string, string>;
-  /** Finished steps of the guided project. */
+  /** How often each read lesson was recalled at the right time, from 0 to 3, and the day of its last review. */
+  recalled: Record<string, number>;
+  reviewedOn: Record<string, string>;
+  /** Best result of each stage test, in percent. */
+  tests: Record<string, number>;
+  /** Finished steps of the guided project, and finished small projects. */
   steps: string[];
   /** Chosen learning path, or empty for the full course. */
   path: string;
@@ -24,10 +29,13 @@ export interface Progress {
   toured: boolean;
 }
 
+/** Days until a read lesson comes back: after reading it, after the first good review, and after the second. */
+export const reviewWaits = [1, 7, 30] as const;
+
 export const goals = [10, 20, 30, 45, 60] as const;
 
 export const emptyProgress: Progress = {
-  read: [], days: [], notes: {}, ratings: {}, solved: [], readOn: {}, ratedOn: {}, missedOn: {}, steps: [], path: "", goal: 20, weekends: true, toured: false,
+  read: [], days: [], notes: {}, ratings: {}, solved: [], readOn: {}, ratedOn: {}, missedOn: {}, recalled: {}, reviewedOn: {}, tests: {}, steps: [], path: "", goal: 20, weekends: true, toured: false,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -39,6 +47,10 @@ const strings = (value: unknown): string[] =>
 const dates = (value: unknown): Record<string, string> =>
   Object.fromEntries(Object.entries(isRecord(value) ? value : {}).filter((entry): entry is [string, string] =>
     typeof entry[1] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry[1])));
+
+const numbers = (value: unknown, max: number): Record<string, number> =>
+  Object.fromEntries(Object.entries(isRecord(value) ? value : {}).filter((entry): entry is [string, number] =>
+    typeof entry[1] === "number" && Number.isInteger(entry[1]) && entry[1] >= 0 && entry[1] <= max));
 
 const isRating = (value: unknown): value is Rating => ratings.some((rating) => rating === value);
 
@@ -63,6 +75,7 @@ export function parseProgress(raw: string | null): Progress {
   return {
     read: strings(data.read), days: strings(data.days), notes, ratings: saved, solved: strings(data.solved),
     readOn: dates(data.readOn), ratedOn: dates(data.ratedOn), missedOn: dates(data.missedOn), steps: strings(data.steps),
+    recalled: numbers(data.recalled, reviewWaits.length), reviewedOn: dates(data.reviewedOn), tests: numbers(data.tests, 100),
     path: typeof data.path === "string" ? data.path : "",
     goal: goals.find((goal) => goal === data.goal) ?? emptyProgress.goal,
     weekends: data.weekends !== false,
@@ -86,8 +99,13 @@ export function mergeProgress(here: Progress, backup: Progress): Progress {
     const mine = here.notes[id];
     if (mine && !mine.includes(note)) notes[id] = `${mine}\n\n${note}`;
   }
+  const recalled = { ...backup.recalled, ...here.recalled };
+  for (const [id, count] of Object.entries(backup.recalled)) {
+    if ((backup.reviewedOn[id] ?? "") > (here.reviewedOn[id] ?? "")) recalled[id] = count;
+  }
+  const tests = Object.fromEntries(join(Object.keys(here.tests), Object.keys(backup.tests)).map((id) => [id, Math.max(here.tests[id] ?? 0, backup.tests[id] ?? 0)]));
   return {
-    ...here, notes, ratings, path: here.path || backup.path,
+    ...here, notes, ratings, recalled, tests, reviewedOn: newest(here.reviewedOn, backup.reviewedOn), path: here.path || backup.path,
     read: join(here.read, backup.read), days: join(here.days, backup.days).sort(), solved: join(here.solved, backup.solved), steps: join(here.steps, backup.steps),
     readOn: newest(here.readOn, backup.readOn), ratedOn: newest(here.ratedOn, backup.ratedOn), missedOn: newest(here.missedOn, backup.missedOn),
   };
@@ -106,13 +124,40 @@ const withDay = (progress: Progress, today: Date): string[] => {
 export function setRead(progress: Progress, id: string, read: boolean, today: Date): Progress {
   const others = progress.read.filter((item) => item !== id);
   const readOn = { ...progress.readOn };
+  const recalled = { ...progress.recalled };
+  const reviewedOn = { ...progress.reviewedOn };
   delete readOn[id];
-  if (!read) return { ...progress, read: others, readOn };
-  return { ...progress, read: [...others, id], readOn: { ...readOn, [id]: dayKey(today) }, days: withDay(progress, today) };
+  delete recalled[id];
+  delete reviewedOn[id];
+  if (!read) return { ...progress, read: others, readOn, recalled, reviewedOn };
+  return { ...progress, recalled, reviewedOn, read: [...others, id], readOn: { ...readOn, [id]: dayKey(today) }, days: withDay(progress, today) };
 }
 
 export function setRating(progress: Progress, id: string, rating: Rating, today: Date): Progress {
   return { ...progress, ratings: { ...progress.ratings, [id]: rating }, ratedOn: { ...progress.ratedOn, [id]: dayKey(today) }, days: withDay(progress, today) };
+}
+
+/** The day on which a read lesson should be recalled next, or null when it is not read or was recalled often enough. */
+export function reviewDay(progress: Progress, id: string): string | null {
+  const wait = reviewWaits[progress.recalled[id] ?? 0];
+  const last = later(progress.reviewedOn[id], progress.readOn[id]);
+  return wait && last && progress.readOn[id] ? dayKey(addDays(parseDay(last), wait)) : null;
+}
+
+/** An answer to a lesson's question. When a review is due, it also moves the next review: further away if right, back to tomorrow if wrong. */
+export function answerCheck(progress: Progress, id: string, correct: boolean, today: Date): Progress {
+  const checked = setChecked(progress, id, correct, today);
+  const due = reviewDay(progress, id);
+  if (!due || due > dayKey(today)) return checked;
+  return {
+    ...checked, days: withDay(progress, today),
+    recalled: { ...progress.recalled, [id]: correct ? (progress.recalled[id] ?? 0) + 1 : 0 },
+    reviewedOn: { ...progress.reviewedOn, [id]: dayKey(today) },
+  };
+}
+
+export function setTested(progress: Progress, id: string, percent: number, today: Date): Progress {
+  return { ...progress, tests: { ...progress.tests, [id]: Math.max(progress.tests[id] ?? 0, percent) }, days: withDay(progress, today) };
 }
 
 /** Remembers a missed quick check, and forgets it once it is answered correctly on a later day. */
@@ -129,6 +174,11 @@ export function toggleStep(progress: Progress, id: string, today: Date): Progres
   return progress.steps.includes(id)
     ? { ...progress, steps: progress.steps.filter((step) => step !== id) }
     : { ...progress, steps: [...progress.steps, id], days: withDay(progress, today) };
+}
+
+export function toggleSolved(progress: Progress, id: string, today: Date): Progress {
+  if (!progress.solved.includes(id)) return setSolved(progress, id, today);
+  return { ...progress, solved: progress.solved.filter((item) => item !== id) };
 }
 
 export function setSolved(progress: Progress, id: string, today: Date): Progress {

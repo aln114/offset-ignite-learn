@@ -1,5 +1,7 @@
 import { code, heading, list, note, text } from "../blocks";
 import type { Track } from "../types";
+import { dockerMore } from "./more/docker";
+import { dockerDetail } from "./detail/docker";
 
 export const docker: Track = {
   id: "docker",
@@ -195,6 +197,8 @@ docker run --rm --network shop curlimages/curl -sv http://web:80`),
         why: "Services in one Compose project share a network and find each other by service name. localhost would be the calling container itself.",
       },
     },
+    ...dockerMore,
+    ...dockerDetail,
   ],
   questions: [
     { id: "docker-1", question: "How does a container differ from a virtual machine?", answer: ["A virtual machine runs a complete operating system with its own kernel. A container shares the host's kernel and isolates only processes, files and network.", "Containers start faster and use less memory. Virtual machines separate more strongly, so code you do not trust is often run in a container inside its own small virtual machine."], followUp: "What does this mean for running Linux containers on Windows?" },
@@ -205,5 +209,10 @@ docker run --rm --network shop curlimages/curl -sv http://web:80`),
     { id: "docker-6", question: "Why does `localhost` not work between two containers?", answer: ["Each container has its own network interfaces, so `localhost` is the container itself. Put both on the same network and use the other container's name.", "From a container to a program on the host, Docker Desktop offers `host.docker.internal`."], followUp: "Why can a container on the same network connect to a port that was never published?" },
     { id: "docker-7", question: "How does the build cache work, and how do you make good use of it?", answer: ["Docker reuses a layer if the instruction and the files it copies have not changed. After the first changed layer, everything below it is built again.", "So copy what changes rarely first. Copy the build file and download the libraries, then copy the source code. A code change then does not download everything again."], followUp: "How do you keep a cache between runs on a build server that starts empty?" },
     { id: "docker-8", question: "Why should a container run only one main process?", answer: ["Docker watches the first process. If that one stops, the container stops and can be restarted. With several processes, one can die without anybody noticing.", "Separate containers can also be scaled, updated and limited one by one. Helpers that belong together, such as a proxy beside a service, go into the same pod in Kubernetes."], followUp: "What does process number 1 have to do with signals and zombie processes?" },
+    { id: "docker-9", question: "What is the difference between a tag and a digest, and which one do you deploy?", answer: ["A tag is a label that can be moved to other content. A digest is computed from the content, so it always means the same image.", "Give every build its own tag and never overwrite it. Where it must be certain, deploy by digest."], followUp: "How do you find out which image a running container really uses?" },
+    { id: "docker-10", question: "Compare the restart rules `on-failure`, `always` and `unless-stopped`.", answer: ["`on-failure` starts again only after an error, and you can limit the tries. `always` starts again after every end, and also after a restart of the engine if you had stopped it by hand. `unless-stopped` remembers that you stopped it.", "None of them repairs a broken program, so watch the restart count."], followUp: "Why can a restart rule hide a fault for weeks?" },
+    { id: "docker-11", question: "Is root inside a container the same as root on the host?", answer: ["By default, yes: it has the same user number, but fewer capabilities, a system call filter and its own view of files and processes. User namespaces or a rootless engine change that.", "So run as a normal user, drop all capabilities that you do not need, and never use `--privileged` for convenience."], followUp: "Which files on the host would you never mount into a container?" },
+    { id: "docker-12", question: "How does an overlay network connect containers on different hosts?", answer: ["The packet of the container is wrapped into a UDP packet from host to host and unwrapped there. The method is called VXLAN and uses port 4789. A number in the header keeps several networks apart.", "The routers in between see only the hosts. The wrapping costs about 50 bytes, so the largest inner packet is smaller."], followUp: "Small requests work and large ones hang. What do you suspect?" },
+    { id: "docker-13", question: "Why should you change a running system through its file and not by command?", answer: ["The next deploy makes reality equal to the file. A change by command that is not in the file is lost then, perhaps in the middle of the day.", "A file in Git also shows who changed what and why, and gives you a way back."], followUp: "When is a direct command still right?" },
   ],
 };

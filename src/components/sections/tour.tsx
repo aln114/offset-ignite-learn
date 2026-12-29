@@ -10,8 +10,8 @@ const OPEN = "offset-open-tour";
 
 const stops: { icon: NavIconName; title: string; text: string; points: string[]; link: { href: string; label: string } }[] = [
   {
-    icon: "paths", title: "Choose where to start", text: "There are more than a hundred lessons, and you do not need them all.",
-    points: ["New to this? The Start here path takes you through Java, Git and SQL to your first service.", "With a job in mind, choose backend, DevOps or production support."],
+    icon: "paths", title: "Choose where to start", text: "There are many lessons, and you do not need them all.",
+    points: ["New to this? From zero to expert begins with your very first program.", "With a job in mind, choose backend, DevOps or production support."],
     link: { href: "/paths", label: "See the paths" },
   },
   {
@@ -26,7 +26,7 @@ const stops: { icon: NavIconName; title: string; text: string; points: string[];
   },
   {
     icon: "interview", title: "Practise", text: "Reading is not enough, so try things yourself.",
-    points: ["Rate interview questions, and the shaky ones come back after a few days.", "Take a mock interview against the clock.", "Follow a request through a whole system, and build an order system in the guided project."],
+    points: ["Rate interview questions, and the shaky ones come back after a few days.", "Take a mock interview against the clock.", "Lessons you have read come back with one question after a day, a week and a month.", "Follow a request through a whole system, and build an order system in the guided project."],
     link: { href: "/interview/mock", label: "Try a mock interview" },
   },
   {

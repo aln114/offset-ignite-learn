@@ -1,11 +1,14 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { linuxBasics, linuxMore } from "./more/linux";
+import { linuxDetail } from "./detail/linux";
 
 export const linux: Track = {
   id: "linux",
   title: "Linux and networking",
   description: "The commands and network basics you need when a service on a server or in a container does not behave.",
   lessons: [
+    ...linuxBasics,
     {
       slug: "files-permissions-and-processes",
       title: "Files, permissions and processes",
@@ -150,6 +153,8 @@ sudo tcpdump -ni any host 10.0.4.17 and port 5432 -c 20`),
         why: "Bound to the loopback address, it accepts only local connections. Others reach the machine and find nothing listening.",
       },
     },
+    ...linuxMore,
+    ...linuxDetail,
   ],
   questions: [
     { id: "linux-1", question: "What is the difference between a process and a thread on Linux?", answer: ["A process has its own memory. Threads inside it share that memory, so they can exchange data directly and can also damage each other's.", "If a process crashes, others carry on. A crash in one thread usually ends the whole process."], followUp: "Why do containers show only their own processes?" },

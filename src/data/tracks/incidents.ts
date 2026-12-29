@@ -1,10 +1,12 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { incidentsMore } from "./more/incidents";
+import { incidentsDetail } from "./detail/incidents";
 
 export const incidents: Track = {
   id: "incidents",
   title: "RCA and agile",
-  description: "Handle an incident calmly, find its root causes without blame, and plan work in small steps that reach users.",
+  description: "Handle an incident calmly, find its root causes without blame, announce changes, survive release day, and plan work in small steps that reach users.",
   lessons: [
     {
       slug: "during-an-incident",
@@ -126,6 +128,8 @@ Done when
         why: "The full column shows where work is stuck. More new tasks would only make the queue longer.",
       },
     },
+    ...incidentsMore,
+    ...incidentsDetail,
   ],
   questions: [
     { id: "rca-1", question: "Tell me about an incident you handled. What makes a good answer?", answer: ["Describe the effect on users, what you personally did, how you decided, and what changed afterwards. Give numbers, such as how long it lasted and how quickly you noticed.", "Be honest about what went wrong, including your own part. Interviewers want to see that you put users first and learn without blaming others."], followUp: "What would you do differently today?" },
@@ -136,5 +140,9 @@ Done when
     { id: "rca-6", question: "Who should do what during a serious incident?", answer: ["One person leads and keeps the overview. That person does not repair anything. Others investigate, and one person writes updates for users and management.", "In a small team, one person may hold two roles, but the lead should be named aloud. Without one, people work on the same idea or change things at the same time."], followUp: "How do you hand over the lead after several hours?" },
     { id: "rca-7", question: "What does blameless mean? Does it mean that nobody is responsible?", answer: ["No. It means asking how the system allowed the mistake, because people act sensibly given what they know. Naming a culprit ends the search too early and teaches others to stay silent.", "Responsibility remains: the team owns the actions and has to complete them. Deliberate harm is a different matter and does not belong in this process."], followUp: "How do you react when someone in the meeting starts to blame a colleague?" },
     { id: "rca-8", question: "What is the difference between Scrum and Kanban?", answer: ["Scrum works in fixed periods with a goal, set roles and set meetings. Kanban is a steady flow: work is pulled when there is room, and the number of open items is limited.", "Scrum suits product work that can be planned for two weeks. Kanban suits work that arrives without warning, such as support or operations. Many teams mix them."], followUp: "What does a limit on work in progress show you about a team?" },
+    { id: "rca-9", question: "How would you introduce a change process in a team that hates forms?", answer: ["Start with three facts on a card: who, what, and one sentence. Put the cards on a calendar that all can see. Add a field only when somebody needs it for a decision.", "Approve routine changes in advance, discuss only the fragile ones, and let the owner of every other change ask those affected. Close each card, because the ones that were not done show what blocks the team."], followUp: "How much of this can a pipeline do by itself?" },
+    { id: "rca-10", question: "One colleague is needed for every task and every repair. What do you do?", answer: ["Protect their time first: one door for requests, and a small group that tries before asking. The expert explains, others type, and a page is written.", "Limit how many open tasks need that person. Then spread the knowledge in pairs and with scripts. Ask what they would like to do with the time they win."], followUp: "Why does hiring people not help at once?" },
+    { id: "rca-11", question: "What do you check before you say yes to a release?", answer: ["The package that was tested is the one released, the load was tested with realistic data, the change of the database was rehearsed and timed, and the way back is known, including the moment after which it closes.", "Everything that shares a part, such as a database, was tested too. Someone watches, and one named person may stop it."], followUp: "How do you explain to a manager that waiting is cheaper?" },
+    { id: "rca-12", question: "What is separation of duties, and how does a pipeline help with it?", answer: ["No single person can write, approve and release a change alone, so an error or a fraud needs at least two people to stay hidden.", "A required review and a pipeline that is the only way to the live system give you this, and the history is the proof for an auditor."], followUp: "How do you handle emergencies in which someone needs direct access?" },
   ],
 };

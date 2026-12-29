@@ -1,8 +1,7 @@
 import { Plan } from "@/components/sections/plan";
 import { PlanSettings, StreakCard, TodayCard, WeekList } from "@/components/sections/study-days";
 import { PageHeader } from "@/components/ui/page-header";
-import { planWeeks } from "@/data/tracks";
-import { boardPaths, scheduleData, toBoardTrack } from "@/lib/board";
+import { boardPaths, scheduleData } from "@/lib/board";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata("Study plan", "A daily and weekly study plan that fits the time you have, with a streak, reviews and the whole course at a glance.", "/plan");
@@ -21,7 +20,7 @@ export default function PlanPage() {
           <PlanSettings data={scheduleData} />
         </div>
       </div>
-      <Plan paths={boardPaths} weeks={planWeeks.map((week) => week.map((track) => ({ track: toBoardTrack(track), questionIds: track.questions.map((question) => question.id) })))} />
+      <Plan paths={boardPaths} />
     </>
   );
 }

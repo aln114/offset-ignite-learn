@@ -1,5 +1,6 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { javaBasics, javaDeeper } from "./more/java";
 
 export const java: Track = {
   id: "java",
@@ -41,6 +42,7 @@ void print() {
         why: "Code runs in the interpreter until the just-in-time compiler has seen enough calls to optimise the busy methods.",
       },
     },
+    ...javaBasics,
     {
       slug: "how-hashmap-finds-your-key",
       title: "How HashMap finds your key",
@@ -253,6 +255,7 @@ jcmd <pid> JFR.start duration=60s filename=/tmp/slow.jfr`),
         why: "The threads are waiting for a free connection. Find the code that keeps connections busy before you make the pool larger.",
       },
     },
+    ...javaDeeper,
   ],
   questions: [
     { id: "java-1", question: "What is the difference between `==` and `equals` for objects?", answer: ["`==` asks whether two references point to the same object. `equals` asks whether two objects count as the same value, using whatever rule the class defines.", "A class that does not override `equals` inherits the version from `Object`, which behaves like `==`. Strings make the difference visible: two strings with the same text can be separate objects, so comparing them with `==` is a bug even when it happens to work."], followUp: "Why does comparing two small `Integer` values with `==` sometimes return true?" },

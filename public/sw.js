@@ -64,7 +64,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/_next/static/")) event.respondWith(cacheFirst(event));
-  else if (request.mode === "navigate" || url.pathname === "/search.json") event.respondWith(networkFirst(event));
+  else if (request.mode === "navigate" || url.pathname === "/search.json" || url.pathname === "/checks.json") event.respondWith(networkFirst(event));
   // Everything else, such as the data Next.js loads between pages, goes to the network.
   // Without a connection that fails, and Next.js then opens the page itself, which is saved.
 });

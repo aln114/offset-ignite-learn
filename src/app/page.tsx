@@ -27,7 +27,7 @@ export default function HomePage() {
       <PageHeader title={site.tagline}>Your progress is saved in this browser. You do not need an account.</PageHeader>
       <TourInvite />
       <Overview groups={boardGroups} schedule={scheduleData} questions={questionCount} />
-      <TrackCards groups={boardGroups} />
+      <TrackCards groups={boardGroups} schedule={scheduleData} />
       <section aria-labelledby="labs" className="mt-10">
         <h2 id="labs" className="mb-4 text-2xl">Try the ideas yourself</h2>
         <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

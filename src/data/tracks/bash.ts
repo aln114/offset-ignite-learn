@@ -1,11 +1,14 @@
 import { code, heading, list, note, text } from "../blocks";
 import type { Track } from "../types";
+import { bashBasics } from "./more/bash";
+import { bashDetail } from "./detail/bash";
 
 export const bash: Track = {
   id: "bash",
   title: "Bash scripting",
   description: "Write shell scripts that stop when something fails, cope with awkward input, and can be run twice without harm.",
   lessons: [
+    ...bashBasics,
     {
       slug: "scripts-that-fail-safely",
       title: "Scripts that fail safely",
@@ -148,6 +151,7 @@ log "Released $version to $environment"`),
         why: "If someone writes `version=$(./latest.sh)`, a log line on standard output would end up in the variable.",
       },
     },
+    ...bashDetail,
   ],
   questions: [
     { id: "bash-1", question: "What is the difference between `$@` and `$*`?", answer: ["Quoted, `\"$@\"` gives each argument separately, as it was passed. `\"$*\"` joins them all into one string.", "When you pass arguments on to another command, you nearly always want `\"$@\"`. Without quotes, both are split at spaces."], followUp: "What does `$#` contain?" },

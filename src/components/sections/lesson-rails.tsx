@@ -36,8 +36,10 @@ export function LessonList({ track, currentId, onPick }: { track: BoardTrack; cu
   );
 }
 
+interface Topic { id: string; title: string; tracks: { id: string; title: string }[] }
+
 /** Left column. On small screens it folds behind a button. */
-export function CourseNav({ track, currentId, siblings }: { track: BoardTrack; currentId: string; siblings: { groupTitle: string; tracks: { id: string; title: string }[] } }) {
+export function CourseNav({ track, currentId, topics }: { track: BoardTrack; currentId: string; topics: Topic[] }) {
   const [open, setOpen] = useState(false);
   const position = track.lessons.findIndex((lesson) => lesson.id === currentId) + 1;
   return (
@@ -49,12 +51,17 @@ export function CourseNav({ track, currentId, siblings }: { track: BoardTrack; c
       <div id="course" className={`${open ? "mt-2 block" : "hidden"} ${card} p-3 lg:sticky lg:top-22 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto`}>
         <p className="px-2 pt-1 pb-2 text-lg font-bold"><Link href={`/learn/${track.id}`} className="underline-offset-4 hover:underline">{track.title}</Link></p>
         <LessonList track={track} currentId={currentId} onPick={() => setOpen(false)} />
-        <p className="mt-4 border-t border-line px-2 pt-4 pb-1 text-sm text-soft">More in {siblings.groupTitle}</p>
-        <ul>
-          {siblings.tracks.map((item) => (
-            <li key={item.id}><Link href={`/learn/${item.id}`} className="flex min-h-11 items-center rounded-lg px-2 hover:bg-page lg:min-h-9">{item.title}</Link></li>
-          ))}
-        </ul>
+        <p className="mt-4 border-t border-line px-2 pt-4 pb-1 text-sm text-soft">All topics</p>
+        {topics.map((topic) => (
+          <details key={topic.id} open={topic.tracks.some((item) => item.id === track.id)}>
+            <summary className="min-h-11 cursor-pointer rounded-lg px-2 py-2 font-bold hover:bg-page lg:min-h-9 lg:py-1.5">{topic.title}</summary>
+            <ul className="pl-3">
+              {topic.tracks.map((item) => (
+                <li key={item.id}><Link href={`/learn/${item.id}`} aria-current={item.id === track.id ? "true" : undefined} className="flex min-h-11 items-center rounded-lg px-2 hover:bg-page aria-[current=true]:font-bold lg:min-h-9">{item.title}</Link></li>
+              ))}
+            </ul>
+          </details>
+        ))}
         <p className="px-2 pt-2 pb-1"><Link href="/learn" className={`${textLink} inline-flex min-h-11 items-center lg:min-h-9`}>All tracks</Link></p>
       </div>
     </nav>

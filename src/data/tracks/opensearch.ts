@@ -1,5 +1,7 @@
 import { code, heading, list, note, text } from "../blocks";
 import type { Track } from "../types";
+import { opensearchMore } from "./more/opensearch";
+import { opensearchDetail } from "./detail/opensearch";
 
 export const opensearch: Track = {
   id: "opensearch",
@@ -247,6 +249,8 @@ GET _plugins/_ism/explain/app-logs-*`),
         why: "Each managed index holds on to the policy version it was given. Use the change policy operation to move it.",
       },
     },
+    ...opensearchMore,
+    ...opensearchDetail,
   ],
   questions: [
     { id: "os-1", question: "What is an inverted index, and why does it make text search fast?", answer: ["It is a list of words, each with the documents that contain it. To find a word, the engine looks it up and reads the list. It never has to scan the documents themselves.", "The cost is paid when writing, because every document has to be split into words and added to the lists."], followUp: "Why does a search for `*error` with a leading wildcard lose this advantage?" },

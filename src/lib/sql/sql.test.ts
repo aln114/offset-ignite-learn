@@ -18,6 +18,12 @@ describe("practice tasks", () => {
     ["never-ordered", "SELECT name FROM customers WHERE name = 'Emil'"],
     ["paid-never-cancelled", "SELECT DISTINCT c.name FROM customers c JOIN orders o ON o.customer_id = c.id AND o.status = 'PAID' WHERE NOT EXISTS (SELECT 1 FROM orders x WHERE x.customer_id = c.id AND x.status = 'CANCELLED')"],
     ["latest-order", "SELECT customer_id, id, created_at FROM orders WHERE id IN (SELECT MAX(id) FROM orders WHERE customer_id IS NOT NULL GROUP BY customer_id)"],
+    ["cities-with-two", "SELECT city, COUNT(id) FROM customers GROUP BY city HAVING COUNT(id) >= 2"],
+    ["since-the-last", "SELECT b.id FROM orders a JOIN orders b ON b.id = a.id + 1 WHERE b.total > a.total"],
+    ["running-total", "SELECT o.id, o.total, (SELECT SUM(i.total) FROM orders i WHERE i.status = 'PAID' AND i.id <= o.id) FROM orders o WHERE o.status = 'PAID' ORDER BY o.id"],
+    ["two-largest-each", "SELECT customer_id, id, total FROM orders WHERE id IN (101, 107, 112, 102, 104, 105, 111, 106, 108)"],
+    ["not-from-lisbon", "SELECT name FROM customers WHERE city <> 'Lisbon' OR id = 4"],
+    ["three-newest", "SELECT id, created_at FROM orders ORDER BY id DESC LIMIT 3"],
   ])("%s rejects a query that is right only by luck", (id, sql) => {
     const solution = exercises.find((item) => item.id === id)?.solution ?? "";
     expect(sameResult(runSql(sql, practiceTables), runSql(solution, practiceTables), false)).toBe(true);

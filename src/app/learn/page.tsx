@@ -5,13 +5,13 @@ import { trackGroups, tracks } from "@/data/tracks";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(
-  "Lessons", `${tracks.length} tracks in four groups: backend development, platform and operations, engineering practice, and interview practice.`, "/learn",
+  "Lessons", `${tracks.length} tracks, from first steps and Java to operations, AI, algorithms and interviews.`, "/learn",
 );
 
 export default function LearnPage() {
   return (
     <>
-      <PageHeader title="Lessons">Backend development reads best from top to bottom. In the other groups, start wherever you like. New to all of this? <Link href="/paths/beginner" className={textLink}>Follow the beginner path</Link>.</PageHeader>
+      <PageHeader title="Lessons">Backend development reads best from top to bottom. In the other groups, start wherever you like. New to all of this? <Link href="/paths/zero-to-expert" className={textLink}>Go from zero to expert</Link>.</PageHeader>
       <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-6">
         <nav aria-label="Tracks" className={`${card} mb-8 grid gap-x-6 gap-y-5 self-start p-4 sm:grid-cols-2 lg:sticky lg:top-22 lg:mb-0 lg:max-h-[calc(100dvh-7rem)] lg:grid-cols-1 lg:overflow-y-auto`}>
           {trackGroups.map((group) => (

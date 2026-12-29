@@ -1,5 +1,6 @@
 import { animation, code, easy, hard, heading, list, medium, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { dsaBasicsDetail } from "./detail/dsa-basics";
 
 export const dsaBasics: Track = {
   id: "dsa-basics",
@@ -311,6 +312,7 @@ static void reverse(int[] numbers, int from, int to) {
       },
       practice: [...easy(["move-zeroes", "Move Zeroes"], ["remove-duplicates-from-sorted-array", "Remove Duplicates from Sorted Array"], ["max-consecutive-ones", "Max Consecutive Ones"], ["check-if-array-is-sorted-and-rotated", "Check if Array Is Sorted and Rotated"], ["plus-one", "Plus One"]), ...medium(["rotate-array", "Rotate Array"])],
     },
+    ...dsaBasicsDetail,
     {
       slug: "strings",
       title: "Strings: a chain of letters",

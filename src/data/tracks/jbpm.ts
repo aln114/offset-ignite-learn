@@ -1,5 +1,8 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { jbpmMore } from "./more/jbpm";
+import { jbpmDetail } from "./detail/jbpm";
+import { jbpmFirstDetail } from "./detail/jbpm-first";
 
 export const jbpm: Track = {
   id: "jbpm",
@@ -41,6 +44,7 @@ Apache KIE 10          a library inside your own service, built with Kogito
         why: "It takes long, involves people and has to survive restarts. The others are finished in one short step.",
       },
     },
+    ...jbpmFirstDetail,
     {
       slug: "reading-a-bpmn-diagram",
       title: "Reading a BPMN diagram",
@@ -463,6 +467,8 @@ number as process id            text id (UUID)`),
         why: "The two versions store their state differently. Letting the old ones finish needs no conversion.",
       },
     },
+    ...jbpmMore,
+    ...jbpmDetail,
   ],
   questions: [
     { id: "jbpm-1", question: "What is jBPM, and what does a workflow engine add to a Java application?", answer: ["jBPM is an open-source engine for Java that runs business processes drawn in BPMN. It remembers where each case stands, waits for people, messages and dates, and records what happened.", "Without it, that logic ends up in status columns and scheduled jobs across the code. The price is one more component to learn and operate, so it pays off for long processes that involve people."], followUp: "Which process in your last project would have suited an engine, and which would not?" },

@@ -1,0 +1,376 @@
+import { code, heading, list, note, steps, text } from "../../blocks";
+import type { Lesson } from "../../types";
+
+export const opensearchDetail: Lesson[] = [
+  {
+    slug: "words-in-every-language",
+    title: "Words in every language",
+    summary: "Clean text of all kinds, choose stemmers and stop words with care, and handle synonyms, typing mistakes and long words.",
+    level: "intermediate",
+    minutes: 11,
+    body: [
+      text("A search finds only what is in the index. How text is cut and changed decides most of it."),
+      heading("Cutting"),
+      list(
+        "The standard tokenizer follows the Unicode rules for word borders. Languages without spaces, such as Chinese, Japanese or Thai, need their own plug-ins.",
+        "Character filters work before it: remove HTML, replace signs, join \"o'clock\".",
+        "Each field has one language if possible. Mixed content: a field for each language, or an index for each language. Guessing the language of a three-word query is unreliable.",
+      ),
+      heading("Same letter, other bytes"),
+      text("\"é\" can be one sign or \"e\" plus an accent. Bring everything to one form, for example with `icu_normalizer`. `asciifolding` turns \"café\" into \"cafe\". Keep the original in a second field, so that exact matches can score higher. For sorting names in German or Swedish order, use a collation field."),
+      heading("Endings"),
+      list(
+        "A stemmer with rules is fast and small: \"jumping\" becomes \"jump\". It can cut too much, so that \"universe\" and \"university\" become the same, or too little, so that \"mouse\" and \"mice\" stay apart.",
+        "A stemmer with a dictionary is more exact if the dictionary is good, and needs memory. New words are missing.",
+        "Exceptions: a list of words that are never cut, and another with fixed results.",
+        "Two fields, one with stemming and one without, combine many hits with good order.",
+      ),
+      heading("Frequent words"),
+      text("Removing \"the\" and \"to\" saved space in former times. Today, keep them: otherwise, \"to be or not to be\" is empty, and \"not happy\" becomes \"happy\". Modern scoring gives very common words little weight."),
+      heading("Synonyms"),
+      code("Rules", `
+uk, united kingdom, great britain  -- each finds the others
+e-mail, e mail => email            -- all become one
+puppy => puppy, dog, pet           -- one way: general finds special`),
+      text("Apply them when searching and not when indexing. Then you can change the list without building the index anew. For several words, use the `synonym_graph` filter, because a simple one mixes up positions."),
+      heading("Parts of words"),
+      list(
+        "n-grams cut words into overlapping pieces: \"search\" with three letters gives \"sea\", \"ear\", \"arc\", \"rch\". Good for languages with long joined words and for parts of codes. The index grows.",
+        "Edge n-grams keep only the beginnings: \"s\", \"se\", \"sea\". Good for suggestions. Search with an ordinary analyzer.",
+        "Shingles are pairs of words: \"red car\". They keep some of the order and are quicker than phrases.",
+      ),
+      heading("Typing mistakes"),
+      text("The distance between two words is the number of letters to add, remove, change or swap. `AUTO` allows none for one or two letters, one for three to five, and two for longer ones. Set `prefix_length` to 1 or 2, because first letters are usually right, and it saves work. Give exact hits more weight than fuzzy ones."),
+      note("Look at the result with `_analyze` before you guess."),
+    ],
+    check: {
+      question: "Why are synonyms usually applied when searching?",
+      options: ["It is the only way", "The list can then change without building the index anew", "It uses no time", "Stemming needs it"],
+      answer: 1,
+      why: "What has been written into the index stays there until the documents are indexed again.",
+    },
+  },
+  {
+    slug: "fine-control-over-ranking",
+    title: "Fine control over ranking",
+    summary: "Combine fields, phrases, freshness, distance and popularity, and explain why a hit is where it is.",
+    level: "advanced",
+    minutes: 11,
+    body: [
+      text("The default order is good. Now you learn to bend it with intention."),
+      heading("The number behind it"),
+      text("Three things count: how often the word is in this field, how rare it is in all documents, and how long the field is. BM25 lets the first one level off: ten mentions are not ten times as good. `k1` sets how fast, and `b` how strongly long fields are punished. Leave both alone until measurements speak for a change. `explain: true` shows each part. Scores of different queries cannot be compared."),
+      heading("Several fields"),
+      list(
+        "`best_fields`: the best single field counts. With `tie_breaker: 0.3`, others add a little.",
+        "`most_fields`: all add up. Good for the same text in several forms.",
+        "`cross_fields`: treats several fields as one large one. Good for first and last name.",
+      ),
+      heading("Words near each other"),
+      list(
+        "`match_phrase` wants the same order. `slop: 3` allows three moves, and nearer words score higher.",
+        "`match_phrase_prefix` ends with the beginning of a word. Limit `max_expansions`.",
+        "Phrases are expensive. Search with `match`, and let a `rescore` step look at the best 50 per shard once more.",
+      ),
+      heading("Push up and down"),
+      list(
+        "`boost: 2` in one clause, or `title^3`.",
+        "`boosting` with `negative_boost: 0.2` lowers hits and does not remove them, unlike `must_not`.",
+        "`constant_score` when only yes or no matters: has a pool, has Wi-Fi.",
+      ),
+      heading("Other signals"),
+      code("Popular, new and near", `
+{ "query": { "function_score": {
+    "query": { "match": { "text": "holiday flat" } },
+    "functions": [
+      { "field_value_factor": { "field": "likes", "modifier": "log1p", "factor": 0.5, "missing": 0 } },
+      { "gauss": { "published": { "origin": "now", "offset": "7d", "scale": "30d" } } },
+      { "gauss": { "place": { "origin": "18.52,73.85", "offset": "2km", "scale": "5km" } } }
+    ],
+    "score_mode": "sum", "boost_mode": "multiply", "max_boost": 3
+} } }`),
+      list(
+        "`log1p` makes the first ten likes count more than the next ten.",
+        "Within `offset`, all are equally good. At `offset + scale`, the value has fallen to one half. `gauss` falls softly, `linear` in a straight line, `exp` quickly at once.",
+        "`random_score` with the user's number as `seed` mixes the order, but shows each user the same one.",
+      ),
+      heading("Showing why"),
+      text("`highlight` returns pieces of text with the hits marked. Choose the number and size of pieces. `explain` for one document tells why it is missing."),
+      heading("Consistent results"),
+      text("Copies of a shard may count deleted documents differently, so a page can jump when reloaded. Send the same `preference` for the same user. For small test data, words are spread unevenly over shards. Use one shard in tests."),
+      note("Change one thing at a time, and test with a list of real queries and expected hits."),
+    ],
+    check: {
+      question: "What does `tie_breaker: 0.3` do in `best_fields`?",
+      options: ["Removes doubles", "Adds 30 % of the other fields' scores to the best one", "Sorts by date", "Allows 30 % typing mistakes"],
+      answer: 1,
+      why: "A document that matches in title and text comes before one that matches only in the title.",
+    },
+  },
+  {
+    slug: "counting-and-places-in-detail",
+    title: "Counting and places in detail",
+    summary: "Build histograms, percentiles and nested groups without filling the memory, and search by distance and area.",
+    level: "advanced",
+    minutes: 9,
+    body: [
+      text("Aggregations answer questions about all hits, at the same time as the search."),
+      heading("Groups"),
+      list(
+        "`terms` with `order`, also by a figure inside, such as average price.",
+        "`histogram` with equal steps, `date_histogram` with `calendar_interval` such as `month` and a `time_zone`. `min_doc_count: 0` with `extended_bounds` also shows empty months.",
+        "`range`, `filters`, `missing`.",
+        "`global` ignores the query: average of all beside average of the hits.",
+        "`post_filter` filters only the list and not the numbers. Use it when a shop page should still show other colours.",
+      ),
+      heading("Approximate values"),
+      list(
+        "`cardinality` counts different values with a small, fixed memory. `precision_threshold: 3000` means nearly exact up to about that number and costs around 24 KB.",
+        "`percentiles` uses small clusters of values, exact at the ends, rougher in the middle. `percentile_ranks` asks the reverse: how many answers were quicker than 200 ms?",
+        "`terms` asks each shard for its best and can miss some. The answer names a possible error. Raise `shard_size`.",
+        "`significant_terms` finds what is unusual for this group. `sampler` looks only at the best hits, which is quicker and often clearer.",
+      ),
+      heading("Explosions"),
+      text("Actors, and for each the actors they played with: ten by five looks small. But first a tree with all combinations is built and then cut. `collect_mode: breadth_first` finds the ten first and then goes deeper."),
+      heading("Memory"),
+      text("Sorting and counting need the values of a field in columns. `doc_values` hold them on disk and are on by default, except for `text`. `fielddata: true` on a `text` field builds them in memory. Avoid it and use a `keyword` field. Circuit breakers stop a query before memory runs out. `eager_global_ordinals` prepares frequent fields beforehand."),
+      heading("Places"),
+      code("Within three kilometres, nearest first", `
+{ "query": { "bool": { "filter": {
+      "geo_distance": { "distance": "3km", "place": { "lat": 18.52, "lon": 73.85 } } } } },
+  "sort": [ { "_geo_distance": { "place": { "lat": 18.52, "lon": 73.85 }, "unit": "km" } } ] }`),
+      list(
+        "As an array, the order is longitude first: `[73.85, 18.52]`. As a text, it is `\"18.52,73.85\"`.",
+        "A box (`geo_bounding_box`) is cheaper than a circle.",
+        "A geohash is a short text for a rectangle. The longer it is, the smaller the area, and neighbours usually share the beginning. `geohash_grid` counts points per rectangle for a map.",
+        "`geo_shape` holds lines and areas: does this area contain the point, do both overlap, are they apart?",
+      ),
+      note("Set `size: 0` if you only want numbers. It also allows caching."),
+    ],
+    check: {
+      question: "You need the ten best customers and for each five products, with millions of combinations. What helps?",
+      options: ["A larger `size`", "`collect_mode: breadth_first`", "`fielddata: true`", "`post_filter`"],
+      answer: 1,
+      why: "The ten are found first, and only their products are counted.",
+    },
+  },
+  {
+    slug: "index-design-and-operations",
+    title: "Designing and running indexes",
+    summary: "Relate documents, plan shards by time or user, write safely, and keep the cluster healthy.",
+    level: "advanced",
+    minutes: 12,
+    body: [
+      text("Some decisions are difficult to change later. Take a little time for them."),
+      heading("One document"),
+      list(
+        "`_id` from you or created. With `op_type=create`, a second one with the same number is refused.",
+        "An update reads, changes and writes a new version. Send `if_seq_no` and `if_primary_term` from your reading. If another was quicker, you get a conflict. `retry_on_conflict` is enough for counting up.",
+        "`_mget` reads many in one call. `_bulk` writes many, one line for the action and one for the data. Each line has its own result, so check all of them. Try 5 to 15 MB per call.",
+        "A document is found after the next refresh, normally within a second. Reading by number sees it at once.",
+      ),
+      heading("Relations"),
+      list(
+        "Copy the data in: usually best. When a name changes, update the copies.",
+        "`nested`: objects in a list stay whole. They are stored as hidden documents, and each change writes all of them again.",
+        "`join` with parent and child: children change on their own. Both must be on the same shard, so send `routing`. Searches are several times slower.",
+        "Two searches in your program: first the users, then their posts. Good if the first list is short.",
+      ),
+      heading("Mapping"),
+      list(
+        "Strict: `dynamic: strict` refuses unknown fields. Otherwise, a typing mistake creates a new one.",
+        "Templates give new indexes their settings. Dynamic templates say, for example, that all names ending in `_id` are `keyword`.",
+        "One text, several uses: multi-fields `title`, `title.raw`, `title.en`.",
+        "A type cannot be changed. Create a new index, copy with `_reindex`, then move the alias in one step.",
+      ),
+      heading("Plan shards"),
+      list(
+        "The number of main shards is fixed. The number of copies is not.",
+        "A shard costs memory even when empty. A thousand little ones slow everything. 10 to 50 GB each is a usual range.",
+        "Data by time: one index per day or by size, delete whole indexes, and search only the days needed.",
+        "Data by customer: many small ones share one index, with `routing` and a filter behind an alias. A very large one gets its own.",
+      ),
+      heading("Health"),
+      list(
+        "Green: all there. Yellow: a copy is missing, and searching works. Red: main shards are missing.",
+        "`_cluster/health?level=indices`, then `_cluster/allocation/explain` tells why a shard is not placed.",
+        "Watch: heap above 75 %, long garbage collection, waiting and rejected tasks, free disk (above 85 % full, no new shards come).",
+      ),
+      heading("A server for it"),
+      list(
+        "Half the memory for the heap, and not above about 31 GB. The rest serves as cache for files.",
+        "No swapping, at least 65,000 open files, fast local disks. Three servers that can be the leader.",
+        "While loading a lot: no copies and `refresh_interval: -1`. Set both back afterwards.",
+        "Restart one server at a time: stop moving shards, restart, allow it again, wait for green.",
+        "The slow log shows searches above a limit. Settings can be changed in the running cluster.",
+        "Snapshots save only what is new. Test restoring. Copying files by hand is no backup.",
+      ),
+      note("Do not put the cluster on the open internet, and give each program only the rights it needs."),
+    ],
+    check: {
+      question: "You notice that a field has the wrong type. What do you do?",
+      options: ["Change the type", "Create a new index, copy, and switch the alias", "Delete the field", "Restart"],
+      answer: 1,
+      why: "Existing data was stored in the old form. With an alias, your program notices nothing.",
+    },
+  },
+  {
+    slug: "more-query-tools-and-inner-life",
+    title: "More query tools and the inner life",
+    summary: "Suggest corrections, collapse and compare results, turn search round, and follow a document through its segments.",
+    level: "advanced",
+    minutes: 10,
+    body: [
+      text("Here are the tools you need once a month, and what happens underneath."),
+      heading("More questions"),
+      list(
+        "Suggesters: `term` corrects single words, `phrase` whole questions (\"did you mean\"), `completion` answers while typing from memory.",
+        "`more_like_this`: documents with the same unusual words.",
+        "`collapse`: only the best hit of each group, for example one for each shop. With `inner_hits`, you see others too. In aggregations, `top_hits` does this.",
+        "`percolate`: store questions and send a document. Which ones fit? Good for \"tell me when a flat like this appears\".",
+        "`match` with `operator: and` or `minimum_should_match: \"75%\"`, `multi_match` across fields, `query_string` only for experts, because a typing mistake gives an error. `simple_query_string` is kinder.",
+        "`cutoff_frequency` once split rare and common terms. Today, the engine skips weak blocks by itself.",
+        "`copy_to` collects several fields into one.",
+        "Aggregations on aggregations (pipeline): change from month to month, running sum, the best bucket. `scripted_metric` for your own calculation, slowly.",
+        "`script_score` and `script_fields` with the language Painless. Pass values as `params`, so that a script is compiled only once.",
+        "A search over several clusters: `remote:logs-*`.",
+      ),
+      heading("Characters"),
+      text("Unicode has four forms: NFC and NFD, joined or apart, and NFKC and NFKD, which also make variants equal, such as the sign for \"fi\" or a raised 2. `nfkc_cf` also removes differences of case. Choose one for index and search. Hunspell dictionaries know word forms, with files `.dic` and `.aff`."),
+      heading("The way of a document"),
+      steps(
+        "The leader calculates the shard, and it goes to the main one, then to the copies.",
+        "It lands in memory and in the translog, a list on disk that survives a crash.",
+        "Refresh, every second: a new small segment is written, and the document can be found.",
+        "Flush: segments are really on disk (fsync), and the translog begins anew.",
+        "Merge: many small segments become a large one. Deleted documents only vanish here.",
+      ),
+      text("Segments never change. That is why they can be cached well, and why an update is a delete and an insert. Underneath works the library Lucene. Each segment has an inverted index: a sorted list of terms, kept small as a finite state machine, and for each the documents, compressed. Filters become sets of bits, which are joined quickly."),
+      text("`_forcemerge` to one segment is good for indexes that no longer change, and bad for others."),
+      heading("A search in two steps"),
+      text("Each shard returns ids and scores of its best (query). Then the coordinating server fetches the few needed documents (fetch). Parent and child, and nested, stay on the same shard."),
+    ],
+    check: {
+      question: "When does a deleted document really free its space?",
+      options: ["At once", "At the next refresh", "When its segment is merged", "When the server restarts"],
+      answer: 2,
+      why: "Until then, it is only marked, because segments never change.",
+    },
+  },
+  {
+    slug: "the-mathematics-of-search",
+    title: "The mathematics of search",
+    summary: "How a score is calculated, how vectors compare meaning, and how a cluster counts millions of values with little memory.",
+    level: "advanced",
+    minutes: 12,
+    body: [
+      text("You do not need this for your first search page. You need it when somebody asks \"why is this result first?\""),
+      heading("Frequency and rarity"),
+      list(
+        "Term frequency (TF): a word that occurs often in a document is important for it.",
+        "Inverse document frequency (IDF): a word that occurs in few documents tells more. \"The\" tells nothing, \"hippopotamus\" a lot.",
+        "Length: a hit in a short title counts more than one in a long text.",
+      ),
+      code("BM25, the standard today", `
+score = IDF * tf * (k + 1) / (tf + k * (1 - b + b * length / average length))
+k = 1.2 limits repeats: the tenth mention adds almost nothing
+b = 0.75 says how much the length counts`),
+      text("`_explain` or `\"explain\": true` shows every number. The older TF-IDF grew with the root of the frequency without a limit."),
+      text("Each shard uses its own counts. With few documents this gives strange orders. `search_type=dfs_query_then_fetch` collects the counts first."),
+      heading("Words as directions"),
+      text("In the vector space model, each document is an arrow with one direction for each word. The angle between the query's arrow and the document's says how similar they are. The cosine is 1 for the same direction and 0 for nothing in common."),
+      text("Neural search uses the same picture with other arrows: a language model turns a text into some hundred numbers so that similar meanings point in similar directions. \"Cheap car\" then also finds \"inexpensive vehicle\"."),
+      code("An index with a vector, and a question", `
+PUT /products
+{ "settings": { "index.knn": true },
+  "mappings": { "properties": {
+    "title":  { "type": "text" },
+    "vector": { "type": "knn_vector", "dimension": 384 } } } }
+
+GET /products/_search
+{ "query": { "knn": { "vector": { "vector": [0.12, -0.03, ...], "k": 10 } } } }`),
+      text("Comparing with every document is exact and slow. HNSW builds a net of neighbours and walks through it, which is quick and nearly exact. A hybrid search joins word search and vector search. Exact names and numbers are still found better by words."),
+      heading("Combining several fields"),
+      list(
+        "`best_fields`: the best single field counts (`dis_max`), plus a little of the others with `tie_breaker`.",
+        "`most_fields`: adds up, good for the same text analysed in different ways.",
+        "`cross_fields`: treats several fields as one, good for first and last name.",
+        "`function_score` or `script_score`: mixes in popularity, distance or age. Use `log1p` for popularity, so that the first ten sales count more than the difference between 1,000 and 1,010.",
+      ),
+      heading("Counting with little memory"),
+      text("Exact counting of different values needs a list of all of them. `cardinality` uses HyperLogLog: it hashes each value and remembers only the longest run of zeros at the beginning, for many groups. If you have seen a run of 20 zeros, there were probably about a million different values. A few kilobytes are enough for an error of some percent."),
+      text("`percentiles` uses t-digest: it keeps small groups of values, tiny ones at the ends and larger ones in the middle. So the 99th percentile is quite exact."),
+      heading("What is unusual here?"),
+      text("`significant_terms` finds not the most frequent, but the surprisingly frequent. Among all payments, one shop may have 0.1%. Among the payments of people with stolen cards, it has 30%. This points to the shop where the cards were copied."),
+      heading("Places"),
+      text("A geohash cuts the world into cells with a name. Each further letter makes the cell smaller. Neighbours usually share the first letters. `geo_shape` stores lines and areas and asks \"does it cross\", \"is it inside\", \"is it apart\"."),
+    ],
+    check: {
+      question: "A word occurs in almost every document. What is its IDF?",
+      options: ["Very high", "Close to 0", "Negative infinity", "1.2"],
+      answer: 1,
+      why: "It does not help to tell documents apart.",
+    },
+  },
+  {
+    slug: "words-relations-and-a-healthy-cluster",
+    title: "Words, relations and a healthy cluster",
+    summary: "Parts of words, words that sound alike, parents and children, score functions, and the care of a large cluster.",
+    level: "advanced",
+    minutes: 13,
+    body: [
+      text("Your search works. Now people type \"Meier\" for \"Maier\", and the cluster is slower every month."),
+      heading("Different ways to cut words"),
+      list(
+        "Stemming cuts endings by rule: \"walking\" becomes \"walk\". Quick and sometimes wrong. A lemma is the true dictionary form, so \"better\" becomes \"good\". It needs a dictionary.",
+        "N-grams are all pieces of a word: \"tea\" with two letters gives \"te\" and \"ea\". Good for search in the middle of a word, for languages without spaces, and for typing mistakes. The index grows a lot.",
+        "Edge n-grams start at the beginning: \"t\", \"te\", \"tea\". Use them for suggestions while typing, with a normal analyzer for the query.",
+        "Shingles are pairs of words: \"new york\". They reward words that stand together.",
+        "Phonetic filters such as Metaphone store how a word sounds. \"Meier\" and \"Maier\" become equal. Give such hits a lower weight.",
+        "Compound words, as in German, need a dictionary that splits them. The ICU plugin helps with other scripts and accents.",
+      ),
+      code("See what an analyzer does", `
+POST /_analyze
+{ "tokenizer": { "type": "edge_ngram", "min_gram": 1, "max_gram": 4, "token_chars": ["letter"] },
+  "filter": ["lowercase"], "text": "Teapot" }
+-> t, te, tea, teap`),
+      heading("Relations"),
+      list(
+        "Object: simple, but a list of objects is mixed together. \"Asha, red\" and \"Ben, blue\" also match \"Asha, blue\".",
+        "Nested: each entry is a hidden document of its own. Exact, but a change rewrites the whole.",
+        "Parent and child (`join`): separate documents on the same shard. Children change alone, but queries are slower. Grandchildren are possible and rarely wise.",
+        "Copy the data into each document. Usually the best choice.",
+      ),
+      heading("Shape the score"),
+      code("Fresh and popular articles first", `
+{ "query": { "function_score": {
+    "query": { "match": { "title": "garden" } },
+    "functions": [
+      { "gauss": { "published": { "origin": "now", "scale": "10d", "decay": 0.5 } } },
+      { "field_value_factor": { "field": "likes", "modifier": "log1p", "missing": 0 } } ],
+    "boost_mode": "multiply" } } }`),
+      text("With this decay, an article of ten days counts half. `rescore` applies an expensive query only to the best hits. `constant_score` skips the calculation."),
+      heading("Two changes at the same time"),
+      text("Send `if_seq_no` and `if_primary_term` from your last reading. If somebody else was quicker, the answer is 409, and you read again. This is optimistic locking. For your own version numbers use `version_type=external`."),
+      heading("Sorting and counting"),
+      text("Sums and sorting need the values by document, not by word. These doc values lie on disk in columns. Text fields have none, so sort by a `keyword` field. For grouping, words become numbers, called global ordinals. They are built on the first query after a refresh. `eager_global_ordinals` builds them earlier."),
+      heading("Segments"),
+      text("Each refresh writes a small segment that never changes. Merging joins them in the background and removes deleted documents. For an index that gets no more data, `POST /logs-2026-01/_forcemerge?max_num_segments=1` makes it small and quick. Never do this to an index that is still written."),
+      heading("A restart without an outage"),
+      steps(
+        "Forbid moving replicas: `cluster.routing.allocation.enable` to `primaries`.",
+        "Call `_flush`, stop one node, update it, start it.",
+        "Wait until it has joined, then allow allocation again.",
+        "Wait for green, then take the next node.",
+      ),
+      heading("Memory"),
+      text("Give the Java heap at most half of the memory and stay below about 32 GB. The rest serves the file cache. Watch the heap, rejected requests in thread pools, disk (moving starts at 85% and 90%, writing stops at 95%), and slow queries in the slow log."),
+    ],
+    check: {
+      question: "You want suggestions while a person types. Which tool?",
+      options: ["Force merge", "Edge n-grams", "Parent and child", "`constant_score`"],
+      answer: 1,
+      why: "The beginnings of the words are already in the index, so each letter is a quick search.",
+    },
+  },
+];

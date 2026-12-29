@@ -1,5 +1,7 @@
 import { code, heading, list, note, text } from "../blocks";
 import type { Track } from "../types";
+import { kubernetesMore } from "./more/kubernetes";
+import { kubernetesDetail } from "./detail/kubernetes";
 
 export const kubernetes: Track = {
   id: "kubernetes",
@@ -207,6 +209,8 @@ kubectl rollout undo deployment/orders -n shop`),
         why: "The current container may only just have started. The output of the crash belongs to the run before it.",
       },
     },
+    ...kubernetesMore,
+    ...kubernetesDetail,
   ],
   questions: [
     { id: "k8s-1", question: "What is the difference between a Deployment, a StatefulSet and a DaemonSet?", answer: ["A Deployment runs identical, replaceable pods. A StatefulSet gives each pod a fixed name and its own storage, and starts them in order, which suits databases and brokers. A DaemonSet runs one pod on every node, such as a log agent.", "For databases, consider a managed service first. A StatefulSet provides the storage, not the backups or the failover."], followUp: "What would a Job be used for?" },

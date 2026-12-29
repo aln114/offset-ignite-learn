@@ -1,27 +1,54 @@
 import type { AnimationId } from "./animations";
 
 export type TrackId =
+  | "start"
+  | "maths"
+  | "c-cpp"
   | "java"
+  | "java-step-by-step"
+  | "java-desktop"
+  | "java-detail"
+  | "java-good-habits"
+  | "maven-and-testing"
   | "git"
+  | "git-in-depth"
   | "sql"
+  | "sql-performance"
   | "spring-boot"
+  | "spring-in-practice"
+  | "spring-from-zero"
   | "microservices"
+  | "microservices-in-depth"
   | "kafka"
+  | "kafka-in-depth"
+  | "kafka-in-production"
   | "jbpm"
+  | "jbpm-in-depth"
+  | "process-modelling"
   | "aws"
   | "system-design"
   | "spring-ai"
   | "algorithms"
   | "linux"
+  | "linux-inside"
+  | "command-line"
   | "bash"
   | "docker"
   | "kubernetes"
+  | "kubernetes-step-by-step"
   | "ci-cd"
+  | "delivery-in-depth"
+  | "terraform"
   | "opensearch"
+  | "search-in-depth"
   | "observability"
+  | "observability-in-depth"
   | "incidents"
+  | "reliability-engineering"
+  | "production-ready"
   | "software-design"
   | "secure-coding"
+  | "web-security-in-depth"
   | "technical-writing"
   | "dev-assist"
   | "n8n"
@@ -29,7 +56,21 @@ export type TrackId =
   | "dsa-patterns"
   | "dsa-trees-graphs"
   | "dsa-dynamic"
-  | "dsa-expert";
+  | "dsa-expert"
+  | "algorithms-toolbox"
+  | "algorithms-with-proof"
+  | "advanced-algorithms"
+  | "dsa-problem-notebook"
+  | "dsa-theory"
+  | "coding-workshop"
+  | "interview-problems"
+  | "networking"
+  | "networking-in-depth"
+  | "data-systems"
+  | "data-systems-in-depth"
+  | "ai-engineering"
+  | "ai-systems-in-depth"
+  | "design-cases";
 
 export type Block =
   | { type: "animation"; id: AnimationId }
@@ -52,6 +93,12 @@ export type Level = "beginner" | "intermediate" | "advanced";
 
 /** A coding problem on another site. Only its name and address are stored here. */
 export interface Problem { slug: string; name: string; level: "easy" | "medium" | "hard" }
+
+/** A task to try, with its answer. Text may use `backticks` for code. */
+export interface Exercise { task: string; answer: string; code?: string }
+
+/** Exercises of one track, by lesson slug. */
+export type ExerciseSet = Record<string, Exercise[]>;
 
 export interface Lesson {
   slug: string;

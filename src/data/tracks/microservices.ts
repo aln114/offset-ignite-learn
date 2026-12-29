@@ -1,11 +1,15 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { microservicesMore } from "./more/microservices";
+import { microservicesDetail } from "./detail/microservices";
+import { microservicesFirstDetail } from "./detail/microservices-first";
 
 export const microservices: Track = {
   id: "microservices",
   title: "Microservices",
   description: "When to split a system, and how to keep it working when one of the pieces does not.",
   lessons: [
+    ...microservicesFirstDetail,
     {
       slug: "when-to-split-a-service",
       title: "When to split a service",
@@ -249,6 +253,8 @@ components:
         why: "The order service announces it once. New readers can join later without any change to the sender.",
       },
     },
+    ...microservicesMore,
+    ...microservicesDetail,
   ],
   questions: [
     { id: "micro-1", question: "How do services find each other when instances come and go?", answer: ["Through service discovery. Instances register themselves or are registered by the platform, and callers look up a name instead of a fixed address.", "On Kubernetes or ECS the platform usually provides this through DNS. A separate registry such as Eureka makes sense mainly when no platform does the job."], followUp: "What happens to callers in the seconds after an instance dies?" },

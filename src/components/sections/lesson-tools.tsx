@@ -5,7 +5,8 @@ import { useState } from "react";
 import { card, field, primaryButton, quietButton } from "@/components/ui/button";
 import { Inline } from "@/components/ui/inline";
 import type { Check } from "@/data/types";
-import { setChecked, setNote, setRead } from "@/lib/progress";
+import type { PathPlace } from "@/lib/board";
+import { answerCheck, setNote, setRead } from "@/lib/progress";
 import { fixedShuffle } from "@/lib/shuffle";
 import { updateProgress, useProgress } from "@/lib/use-progress";
 
@@ -21,7 +22,7 @@ export function QuickCheck({ id, check }: { id: string; check: Check }) {
         <div className="space-y-2">
           {options.map(({ option, index }) => (
             <label key={option} className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 py-1.5 hover:border-field has-checked:border-action has-checked:bg-tint">
-              <input type="radio" name="check" checked={chosen === index} onChange={() => { setChosen(index); updateProgress((current) => setChecked(current, id, index === check.answer, new Date())); }} className="size-5 shrink-0 accent-action" />
+              <input type="radio" name="check" checked={chosen === index} onChange={() => { setChosen(index); updateProgress((current) => answerCheck(current, id, index === check.answer, new Date())); }} className="size-5 shrink-0 accent-action" />
               <span><Inline text={option} /></span>
             </label>
           ))}
@@ -39,8 +40,15 @@ export function QuickCheck({ id, check }: { id: string; check: Check }) {
   );
 }
 
-export function ReadButton({ id, next }: { id: string; next: { href: string; title: string } | null }) {
+interface PageLink { href: string; title: string }
+
+interface ReadButtonProps { id: string; course: { previous: PageLink | null; next: PageLink | null }; places: Record<string, PathPlace>; firstPath: string }
+
+/** The links follow the reader's path. A lesson outside that path leads through its own course. */
+export function ReadButton({ id, course, places, firstPath }: ReadButtonProps) {
   const { progress } = useProgress();
+  const place = places[progress.path || firstPath];
+  const { previous, next } = place ?? course;
   const read = progress.read.includes(id);
   const toggle = () => updateProgress((current) => setRead(current, id, !read, new Date()));
   return (
@@ -48,7 +56,9 @@ export function ReadButton({ id, next }: { id: string; next: { href: string; tit
       <button type="button" onClick={toggle} aria-pressed={read} className={read ? quietButton : primaryButton}>
         {read ? "Read. Mark as unread" : "Mark as read"}
       </button>
-      {next && <Link href={next.href} prefetch className={read ? primaryButton : quietButton}>Next: {next.title}</Link>}
+      {previous && <Link href={previous.href} className={quietButton}>Previous: {previous.title}</Link>}
+      {place?.stage && <Link href={place.stage.href} className={read ? primaryButton : quietButton}>Finish the stage: {place.stage.title}</Link>}
+      {next && <Link href={next.href} prefetch className={read && !place?.stage ? primaryButton : quietButton}>Next: {next.title}</Link>}
     </div>
   );
 }

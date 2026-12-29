@@ -34,6 +34,28 @@ export function ProjectSteps({ steps }: { steps: StepCard[] }) {
   );
 }
 
+export function SmallProjects({ groups }: { groups: { title: string; text: string; projects: { slug: string; title: string; summary: string; time: string }[] }[] }) {
+  const { progress } = useProgress();
+  return groups.map((group) => (
+    <section key={group.title} aria-labelledby={group.projects[0]?.slug} className="mt-12">
+      <h2 id={group.projects[0]?.slug} className="text-2xl">{group.title}</h2>
+      <p className="mt-2 mb-5 max-w-[72ch] text-soft">{group.text}</p>
+      <ul className="grid gap-4 lg:grid-cols-2">
+        {group.projects.map((project) => (
+          <li key={project.slug} className={`${linkCard} flex gap-3 p-5`}>
+            <Tick done={progress.steps.includes(project.slug)} />
+            <div>
+              <h3 className="text-lg"><Link href={`/projects/${project.slug}`} className={stretchedLink}>{project.title}</Link></h3>
+              <p className="mt-1 text-soft">{project.summary}</p>
+              <p className="mt-2 text-sm text-soft">About {project.time}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ));
+}
+
 export function StepDone({ slug, next }: { slug: string; next: { slug: string; title: string } | null }) {
   const { progress } = useProgress();
   const done = progress.steps.includes(slug);

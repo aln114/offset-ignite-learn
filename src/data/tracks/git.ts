@@ -1,11 +1,14 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { gitBasics, gitMore } from "./more/git";
+import { gitDetail } from "./detail/git";
 
 export const git: Track = {
   id: "git",
   title: "Git",
   description: "Understand what Git stores, so that merging, undoing and sharing stop being guesswork.",
   lessons: [
+    ...gitBasics,
     {
       slug: "what-git-stores",
       title: "What Git stores",
@@ -168,6 +171,8 @@ git push --force-with-lease`),
         why: "After a fetch, you can compare `main` with `origin/main` before you decide what to do.",
       },
     },
+    ...gitMore,
+    ...gitDetail,
   ],
   questions: [
     { id: "git-1", question: "What is the difference between merge and rebase?", answer: ["A merge joins two histories with a commit that has two parents, and leaves existing commits alone. A rebase creates your commits again on top of another branch, which gives a straight line and new commit ids.", "A common habit is to rebase your own unshared branch to keep it current, and to merge into the shared one."], followUp: "What goes wrong if you rebase a branch that a colleague is also using?" },

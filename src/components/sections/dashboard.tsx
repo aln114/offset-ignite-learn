@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import { card, linkCard, primaryButton, quietButton, stretchedLink, textLink } from "@/components/ui/button";
 import { Segments } from "@/components/ui/segments";
 import type { ScheduleData } from "@/lib/board";
-import { findNext, type BoardGroup } from "@/lib/board-types";
+import type { BoardGroup } from "@/lib/board-types";
 import { streak } from "@/lib/progress";
-import { lessonOrder } from "@/lib/schedule";
+import { lessonOrder, pathOf } from "@/lib/schedule";
 import { useProgress } from "@/lib/use-progress";
 import { ReviewCard, TodayCard } from "./study-days";
 
@@ -16,7 +16,7 @@ export function Overview({ groups, schedule, questions }: { groups: BoardGroup[]
   const { progress, ready } = useProgress();
   const tracks = groups.flatMap((group) => group.tracks);
   const lessons = tracks.flatMap((track) => track.lessons).length;
-  const path = schedule.paths.find((item) => item.id === progress.path);
+  const path = pathOf(schedule.paths, progress.path);
   const lesson = lessonOrder(schedule, progress.path).find((item) => !progress.read.includes(item.id));
   const track = tracks.find((item) => lesson && item.lessons.some(({ id }) => id === lesson.id));
   const next = lesson && track ? { lesson, track } : null;
@@ -39,7 +39,7 @@ export function Overview({ groups, schedule, questions }: { groups: BoardGroup[]
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href={next.lesson.href} prefetch className={primaryButton}>{started ? "Continue" : "Start the first lesson"}</Link>
-              {started || path
+              {started || progress.path
                 ? <Link href="/interview" className={quietButton}>Practise interview questions</Link>
                 : <Link href="/paths" className={quietButton}>Help me choose a path</Link>}
             </div>
@@ -60,7 +60,7 @@ export function Overview({ groups, schedule, questions }: { groups: BoardGroup[]
         </Stat>
         <Stat value={days} label="day streak">{days === 0 && <span className="text-soft">Read or rate something today</span>}</Stat>
       </ul>
-      <ReviewCard lessons={schedule.lessons} />
+      <ReviewCard />
     </div>
   );
 }
@@ -74,9 +74,9 @@ function Stat({ value, label, children }: { value: number; label: string; childr
   );
 }
 
-export function TrackCards({ groups }: { groups: BoardGroup[] }) {
+export function TrackCards({ groups, schedule }: { groups: BoardGroup[]; schedule: ScheduleData }) {
   const { progress } = useProgress();
-  const next = findNext(groups.flatMap((group) => group.tracks), progress.read);
+  const next = lessonOrder(schedule, progress.path).find((lesson) => !progress.read.includes(lesson.id));
   return groups.map((group) => (
     <section key={group.id} aria-labelledby={group.id} className="mt-10">
       <h2 id={group.id} className="mb-4 text-2xl">{group.title}</h2>
@@ -88,10 +88,10 @@ export function TrackCards({ groups }: { groups: BoardGroup[] }) {
               <h3 className="text-lg"><Link href={`/learn/${track.id}`} className={stretchedLink}>{track.title}</Link></h3>
               <p className="mt-1 mb-5 text-[0.9375rem] leading-normal text-soft">{track.description}</p>
               <div className="mt-auto">
-                <Segments lessons={track.lessons} read={progress.read} nextId={next?.lesson.id} />
+                <Segments lessons={track.lessons} read={progress.read} nextId={next?.id} />
                 <p className="mt-2 flex justify-between gap-2 text-sm text-soft">
                   <span>{done} of {track.lessons.length} read</span>
-                  {next?.track.id === track.id && <span className="font-bold text-ink">You are here</span>}
+                  {track.lessons.some((lesson) => lesson.id === next?.id) && <span className="font-bold text-ink">You are here</span>}
                 </p>
               </div>
             </li>

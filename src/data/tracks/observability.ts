@@ -1,5 +1,7 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { observabilityMore } from "./more/observability";
+import { observabilityDetail } from "./detail/observability";
 
 export const observability: Track = {
   id: "observability",
@@ -174,6 +176,8 @@ Get help   Payments team, phone list in the on-call tool.`),
         why: "Everything since last night's backup is lost. If that is too much, you need more frequent backups or a continuous log.",
       },
     },
+    ...observabilityMore,
+    ...observabilityDetail,
   ],
   questions: [
     { id: "obs-1", question: "What is the difference between monitoring and observability?", answer: ["Monitoring watches for problems you already know. Observability is a property of the system: how well you can explain its behaviour from the outside, including behaviour you did not expect.", "In practice you need both. Alerts tell you that something is wrong, and rich data lets you ask why."], followUp: "What would you add first to a service that only writes text logs?" },

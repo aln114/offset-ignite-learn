@@ -1,5 +1,7 @@
 import { code, heading, list, note, text } from "../blocks";
 import type { Track } from "../types";
+import { kafkaMore } from "./more/kafka";
+import { kafkaDetail } from "./detail/kafka";
 
 export const kafka: Track = {
   id: "kafka",
@@ -283,6 +285,8 @@ Who will run it at 3 a.m.?                      nobody: managed service`),
         why: "Each email is an independent job for one worker. A queue handles retries for single messages without holding up the rest.",
       },
     },
+    ...kafkaMore,
+    ...kafkaDetail,
   ],
   questions: [
     { id: "kafka-1", question: "Why is Kafka fast even though it writes to disk?", answer: ["It appends to the end of files, and sequential writes are quick. It relies on the operating system's page cache, so recent records are usually served from memory.", "Records also travel and are stored in compressed batches, and a broker can often send data from the cache to the network without copying it through the application."], followUp: "Which producer settings trade a little delay for more throughput?" },

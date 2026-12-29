@@ -14,7 +14,13 @@ export const labs = [
   {
     href: "/labs/sql",
     title: "SQL practice",
-    summary: "Write queries against a small shop database, see the rows at once, and solve ten tasks.",
+    summary: "Write queries against a small shop database, see the rows at once, and solve 30 tasks from easy to hard.",
     lesson: { href: "/learn/sql/grouping-and-window-functions", title: "Grouping and window functions" },
+  },
+  {
+    href: "/labs/java",
+    title: "Java exercises",
+    summary: "Complete 22 small Java files. Each one brings its own checks and tells you whether your code is right.",
+    lesson: { href: "/learn/maven-and-testing/your-first-junit-test", title: "Your first test with JUnit" },
   },
 ] as const;

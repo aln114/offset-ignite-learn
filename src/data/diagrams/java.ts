@@ -1,0 +1,86 @@
+import type { Diagram } from ".";
+
+export const java: Diagram[] = [
+  {
+    lesson: "from-source-to-running-code",
+    after: null,
+    caption: "One text, many machines: only the virtual machine differs.",
+    alt: "Hello.java to javac; javac to Hello.class; Hello.class to Virtual machine; Virtual machine to Windows, Linux, Mac",
+    nodes: [
+      { id: "a", shape: "box", col: 0, row: 0, label: "Hello.java" },
+      { id: "b", shape: "box", col: 1, row: 0, label: "javac" },
+      { id: "c", shape: "box", col: 2, row: 0, label: "Hello.class" },
+      { id: "j", shape: "strong", col: 3, row: 0, label: "Virtual machine" },
+      { id: "o", shape: "soft", col: 3, row: 1, label: "Windows, Linux, Mac" },
+    ],
+    links: [
+      { from: "a", to: "b" },
+      { from: "b", to: "c" },
+      { from: "c", to: "j" },
+      { from: "j", to: "o" },
+    ],
+  },
+  {
+    lesson: "exceptions-assertions-and-logging",
+    after: "Three families",
+    caption: "The family tree of problems. A runtime exception usually means a mistake in the code.",
+    alt: "Throwable to Error: give up; Throwable to Exception: must handle; Exception: must handle to Runtime exception: a bug; Exception: must handle to IOException; Runtime exception: a bug to A null value used",
+    nodes: [
+      { id: "t", shape: "box", col: 1, row: 0, label: "Throwable" },
+      { id: "e", shape: "soft", col: 0, row: 1, label: "Error: give up" },
+      { id: "x", shape: "box", col: 1, row: 1, label: "Exception: must handle" },
+      { id: "r", shape: "strong", col: 2, row: 1, label: "Runtime exception: a bug" },
+      { id: "i", shape: "soft", col: 1, row: 2, label: "IOException" },
+      { id: "n", shape: "soft", col: 2, row: 2, label: "A null value used" },
+    ],
+    links: [
+      { from: "t", to: "e" },
+      { from: "t", to: "x" },
+      { from: "x", to: "r" },
+      { from: "x", to: "i" },
+      { from: "r", to: "n" },
+    ],
+  },
+  {
+    lesson: "choosing-a-collection",
+    after: "Start with the question you ask",
+    caption: "Three questions lead to the right type.",
+    alt: "Key and value? to HashMap or TreeMap (yes); Key and value? to No doubles? (no); No doubles? to HashSet or TreeSet (yes); No doubles? to A queue? (no); A queue? to ArrayDeque (yes); A queue? to ArrayList (no)",
+    nodes: [
+      { id: "q", shape: "xor", col: 0, row: 0, label: "Key and value?" },
+      { id: "m", shape: "strong", col: 2, row: 0, label: "HashMap or TreeMap" },
+      { id: "r", shape: "xor", col: 0, row: 1, label: "No doubles?" },
+      { id: "s", shape: "strong", col: 2, row: 1, label: "HashSet or TreeSet" },
+      { id: "w", shape: "xor", col: 0, row: 2, label: "A queue?" },
+      { id: "d", shape: "strong", col: 2, row: 2, label: "ArrayDeque" },
+      { id: "l", shape: "strong", col: 0, row: 3, label: "ArrayList" },
+    ],
+    links: [
+      { from: "q", to: "m", label: "yes" },
+      { from: "q", to: "r", label: "no" },
+      { from: "r", to: "s", label: "yes" },
+      { from: "r", to: "w", label: "no" },
+      { from: "w", to: "d", label: "yes" },
+      { from: "w", to: "l", label: "no" },
+    ],
+  },
+  {
+    lesson: "threads-pools-and-virtual-threads",
+    after: "Why pools exist",
+    caption: "Tasks wait in a queue. A few threads work through them.",
+    alt: "New tasks to Queue; Queue to Thread 1; Queue to Thread 2; Queue to Full: refuse or wait",
+    nodes: [
+      { id: "a", shape: "box", col: 0, row: 0, label: "New tasks" },
+      { id: "q", shape: "soft", col: 1, row: 0, label: "Queue" },
+      { id: "t", shape: "strong", col: 2, row: 0, label: "Thread 1" },
+      { id: "u", shape: "strong", col: 2, row: 1, label: "Thread 2" },
+      { id: "v", shape: "soft", col: 1, row: 1, label: "Full: refuse or wait" },
+    ],
+    links: [
+      { from: "a", to: "q" },
+      { from: "q", to: "t" },
+      { from: "q", to: "u" },
+      { from: "q", to: "v", dashed: true },
+    ],
+  },
+];

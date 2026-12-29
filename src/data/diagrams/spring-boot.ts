@@ -1,0 +1,86 @@
+import type { Diagram } from ".";
+
+export const springBoot: Diagram[] = [
+  {
+    lesson: "the-life-of-a-request",
+    after: null,
+    caption: "A request passes through these layers and comes back the same way.",
+    alt: "Client to Filters: login; Filters: login to Dispatcher; Dispatcher to Controller; Controller to Service; Service to Repository; Repository to Database",
+    nodes: [
+      { id: "c", shape: "person", col: 0, row: 0, label: "Client" },
+      { id: "f", shape: "box", col: 1, row: 0, label: "Filters: login" },
+      { id: "d", shape: "box", col: 2, row: 0, label: "Dispatcher" },
+      { id: "k", shape: "strong", col: 3, row: 0, label: "Controller" },
+      { id: "s", shape: "strong", col: 3, row: 1, label: "Service" },
+      { id: "r", shape: "strong", col: 2, row: 1, label: "Repository" },
+      { id: "b", shape: "db", col: 1, row: 1, label: "Database" },
+    ],
+    links: [
+      { from: "c", to: "f" },
+      { from: "f", to: "d" },
+      { from: "d", to: "k" },
+      { from: "k", to: "s" },
+      { from: "s", to: "r" },
+      { from: "r", to: "b" },
+    ],
+  },
+  {
+    lesson: "transactions-that-actually-roll-back",
+    after: "It works through a wrapper",
+    caption: "Only calls through the wrapper start a transaction. A call inside the same object goes past it.",
+    alt: "Controller to Wrapper: begin, commit; Wrapper: begin, commit to Your service; Your service to this.other() (no wrapper)",
+    nodes: [
+      { id: "a", shape: "box", col: 0, row: 0, label: "Controller" },
+      { id: "p", shape: "soft", col: 1, row: 0, label: "Wrapper: begin, commit" },
+      { id: "s", shape: "strong", col: 2, row: 0, label: "Your service" },
+      { id: "i", shape: "box", col: 2, row: 1, label: "this.other()" },
+    ],
+    links: [
+      { from: "a", to: "p" },
+      { from: "p", to: "s" },
+      { from: "s", to: "i", label: "no wrapper" },
+    ],
+  },
+  {
+    lesson: "the-context-and-bean-scopes",
+    after: "Start and stop",
+    caption: "The life of a bean.",
+    alt: "Constructor to Dependencies set; Dependencies set to @PostConstruct; @PostConstruct to In use; In use to @PreDestroy; @PreDestroy to Gone",
+    nodes: [
+      { id: "a", shape: "box", col: 0, row: 0, label: "Constructor" },
+      { id: "b", shape: "box", col: 1, row: 0, label: "Dependencies set" },
+      { id: "c", shape: "box", col: 2, row: 0, label: "@PostConstruct" },
+      { id: "d", shape: "strong", col: 3, row: 0, label: "In use" },
+      { id: "e", shape: "box", col: 3, row: 1, label: "@PreDestroy" },
+      { id: "f", shape: "soft", col: 2, row: 1, label: "Gone" },
+    ],
+    links: [
+      { from: "a", to: "b" },
+      { from: "b", to: "c" },
+      { from: "c", to: "d" },
+      { from: "d", to: "e" },
+      { from: "e", to: "f" },
+    ],
+  },
+  {
+    lesson: "web-and-security-in-detail",
+    after: "The chain",
+    caption: "Every request walks through the chain. One \"no\" is enough to stop it.",
+    alt: "Request to Who are you?; Who are you? to May you do this?; May you do this? to Controller; Who are you? to 401 Log in first; May you do this? to 403 Not allowed",
+    nodes: [
+      { id: "r", shape: "box", col: 0, row: 0, label: "Request" },
+      { id: "a", shape: "box", col: 1, row: 0, label: "Who are you?" },
+      { id: "b", shape: "box", col: 2, row: 0, label: "May you do this?" },
+      { id: "c", shape: "strong", col: 3, row: 0, label: "Controller" },
+      { id: "x", shape: "soft", col: 1, row: 1, label: "401 Log in first" },
+      { id: "y", shape: "soft", col: 2, row: 1, label: "403 Not allowed" },
+    ],
+    links: [
+      { from: "r", to: "a" },
+      { from: "a", to: "b" },
+      { from: "b", to: "c" },
+      { from: "a", to: "x" },
+      { from: "b", to: "y" },
+    ],
+  },
+];

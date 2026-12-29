@@ -1,5 +1,7 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { springMore } from "./more/spring-boot";
+import { springBootDetail } from "./detail/spring-boot";
 
 export const springBoot: Track = {
   id: "spring-boot",
@@ -287,6 +289,8 @@ class BookingControllerTest {
         why: "Databases differ in SQL and behaviour. Only the same engine shows how your query will act in production.",
       },
     },
+    ...springMore,
+    ...springBootDetail,
   ],
   questions: [
     { id: "spring-1", question: "How does Spring Boot decide which auto-configuration to apply?", answer: ["Each auto-configuration class carries conditions: a class is present, a property is set, or a bean is missing. Boot evaluates them at startup and applies the ones that match.", "The missing-bean condition is why your own bean wins. To see what was decided, start the application with `--debug` and read the conditions report."], followUp: "How would you switch off one specific auto-configuration?" },

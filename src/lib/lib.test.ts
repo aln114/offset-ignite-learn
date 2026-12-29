@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allLessons, planWeeks, tracks } from "../data/tracks";
+import { allLessons, tracks } from "../data/tracks";
 import { animations } from "../data/animations";
 import { anchor } from "./anchor";
 import { call, endPause, newBreaker } from "./breaker";
@@ -77,13 +77,6 @@ describe("content", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const { lesson } of allLessons) expect(lesson.check.options[lesson.check.answer]).toBeDefined();
   });
-  it("plans every track exactly once, in parts of a sensible length", () => {
-    expect(planWeeks.flat().map((track) => track.id).sort()).toEqual(tracks.map((track) => track.id).sort());
-    for (const week of planWeeks) {
-      const minutes = week.flatMap((track) => track.lessons).reduce((total, lesson) => total + lesson.minutes, 0);
-      expect(minutes, week.map((track) => track.id).join()).toBeLessThanOrEqual(150);
-    }
-  });
   it("closes every inline code mark", () => {
     const strings = JSON.stringify(tracks.map((t) => [t.questions, t.lessons.map((l) => [l.check, l.body.filter((b) => b.type !== "code")])]), null, 1).split("\n");
     for (const line of strings) expect(line.split("`").length % 2, line).toBe(1);
@@ -91,7 +84,7 @@ describe("content", () => {
   it("gives every heading on a page its own link target", () => {
     for (const { lesson } of allLessons) {
       const ids = lesson.body.flatMap((block) => (block.type === "heading" ? [anchor(block.text)] : []));
-      expect(new Set([...ids, "practice", "check-yourself", "your-notes"]).size, lesson.slug).toBe(ids.length + 3);
+      expect(new Set([...ids, "exercises", "practice", "check-yourself", "your-notes"]).size, lesson.slug).toBe(ids.length + 4);
     }
   });
   it("keeps meta descriptions within search result length", () => {

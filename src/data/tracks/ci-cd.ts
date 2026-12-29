@@ -1,5 +1,7 @@
 import { code, heading, list, note, steps, text } from "../blocks";
 import type { Track } from "../types";
+import { ciCdMore } from "./more/ci-cd";
+import { ciCdDetail } from "./detail/ci-cd";
 
 export const ciCd: Track = {
   id: "ci-cd",
@@ -225,6 +227,8 @@ terraform apply tfplan         # do exactly that`),
         why: "Some settings cannot be changed on an existing resource. Terraform would remove it, with its data, and make a new one.",
       },
     },
+    ...ciCdMore,
+    ...ciCdDetail,
   ],
   questions: [
     { id: "cicd-1", question: "What is the difference between continuous integration, delivery and deployment?", answer: ["Integration means that all changes are combined and tested often. Delivery means that each good build is ready to release at any time. Deployment means that it is released without a person deciding.", "Each one builds on the one before. Many teams do well with delivery and one button."], followUp: "What would have to be true before you removed the button?" },
