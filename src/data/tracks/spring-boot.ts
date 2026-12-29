@@ -276,7 +276,7 @@ class BookingControllerTest {
             .andExpect(status().isBadRequest());
     }
 }`),
-        text("If the application uses Spring Security, its rules apply here too, so the test also needs a logged-in user."),
+        text("If the application uses Spring Security, its rules apply here too, and this test gets 403 instead of 400. Then write `post(\"/bookings\").with(jwt())`. The method comes from `spring-security-test` and gives the request a logged-in user with a token."),
         heading("Full tests: do the parts fit?"),
         text("`@SpringBootTest` starts everything. Use it for a few important journeys, with the same database you run in production. Testcontainers starts one in a container, and `@ServiceConnection` tells Spring where it is."),
         text("An in-memory database is quicker, but it accepts SQL that yours rejects, and the other way round. A test that passes on the wrong database proves little."),

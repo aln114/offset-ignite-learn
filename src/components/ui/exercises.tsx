@@ -5,7 +5,7 @@ import { TextWithTerms } from "./term";
 /** Tasks to try, each with an answer that stays closed until you ask for it. */
 export function Exercises({ exercises }: { exercises: Exercise[] }) {
   return (
-    <ol className="max-w-[70ch] space-y-5">
+    <ol className="max-w-[66ch] space-y-5 text-lg">
       {exercises.map(({ task, answer, code }, index) => (
         <li key={index}>
           <p><span className="font-bold">{index + 1}. </span><TextWithTerms text={task} /></p>

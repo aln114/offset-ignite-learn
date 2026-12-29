@@ -36,7 +36,7 @@ export default async function StopPage({ params }: PageProps<"/flow/[stop]">) {
       <div className="min-w-0">
         <p className="mb-3 lg:hidden"><Link href="/flow" className={textLink}>Back to the request flow</Link></p>
         <article className={`${card} p-5 sm:p-8`}>
-          <h1 className="text-3xl sm:text-4xl">{stop.title}</h1>
+          <h1 className="text-3xl sm:text-[2.5rem]">{stop.title}</h1>
           <p className="mt-2 text-soft">Stop {index + 1} of {stops.length}. {stop.summary}</p>
           <div className="mt-6 max-w-[70ch] text-[1.0625rem]"><LessonBody blocks={stop.body} /></div>
           {deeper && <p className="mt-8">Go deeper in the lesson <Link href={deeper.href} className={textLink}>{deeper.lesson.title}</Link>.</p>}

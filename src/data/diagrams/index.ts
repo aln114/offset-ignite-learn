@@ -90,7 +90,9 @@ export interface Diagram {
   /** Rows of the grid that belong to one role. */
   lanes?: { title: string; from: number; to: number }[];
   /** Width of one place on the grid. More than the usual 150 gives room for long names on arrows. */
-  cell?: number;
+  cell?: number | undefined;
+  /** Places on a phone as [column, row], by id. Only needed when turning the picture on its side is not enough. */
+  phone?: Record<string, [number, number]>;
   nodes: DiagramNode[];
   links: DiagramLink[];
 }

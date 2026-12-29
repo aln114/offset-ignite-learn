@@ -1150,9 +1150,9 @@ $ curl http://localhost:8080/api/books/9
   },
   {
     slug: "ship-the-book-service",
-    title: "Pack and check the book service",
-    summary: "Put the book service into a container, keep its data in a volume, and let a pipeline test every change.",
-    minutes: 150,
+    title: "Put the book service online",
+    summary: "Pack the book service into a container, let a pipeline test every change, and open it on your phone from anywhere.",
+    minutes: 190,
     body: [
       text("Your service runs on your computer, with your Java and your folders. Now you pack it so that it runs the same everywhere, and a server checks each change before it counts."),
       heading("Part 1: the image"),
@@ -1173,8 +1173,16 @@ $ curl http://localhost:8080/api/books/9
       ),
       heading("Part 4: look inside"),
       text("Read the log with `docker compose logs -f` while you send requests. Then stop the container and look at the last lines. Did the service close down in order, or was it killed?"),
+      heading("Part 5: online"),
+      steps(
+        "Let the service take its port from the variable `PORT`, with 8080 as the standard, and push it.",
+        "Put it on a hosting platform with a free plan, as in the lesson about the internet. A tunnel from your laptop also counts.",
+        "Open `/api/books` on a phone that is not in your Wi-Fi. Add a book with `curl`, and send the address to a friend.",
+        "Change one message, push it, and watch the new version arrive.",
+      ),
+      note("The service has no login. Use invented data only, and delete the service on the platform when you are done."),
     ],
-    done: ["`docker compose up --build` starts the service on a computer without Java.", "The books survive `docker compose down` and a new start.", "`docker compose exec books id` does not say `root`.", "A pull request with a failing test is marked red."],
+    done: ["`docker compose up --build` starts the service on a computer without Java.", "The books survive `docker compose down` and a new start.", "`docker compose exec books id` does not say `root`.", "A pull request with a failing test is marked red.", "`/api/books` opens on a phone outside of your Wi-Fi."],
     solution: [
       code("Dockerfile", `
 FROM eclipse-temurin:25-jdk-alpine AS build
@@ -1191,6 +1199,8 @@ COPY --from=build /work/target/book-service-1.0.jar app.jar
 USER books
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]`),
+      code("One more line in application.properties", `
+server.port=\${PORT:8080}`),
       code("compose.yaml", `
 services:
   books:

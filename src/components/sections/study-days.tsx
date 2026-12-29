@@ -12,6 +12,7 @@ import { Tick } from "./path-steps";
 export const DAILY_QUESTIONS = 5;
 const weekday = new Intl.DateTimeFormat("en", { weekday: "long" });
 const dayMonth = new Intl.DateTimeFormat("en", { day: "numeric", month: "long" });
+const fullDate = (date: Date) => `${dayMonth.format(date)}${date.getFullYear() === new Date().getFullYear() ? "" : ` ${date.getFullYear()}`}`;
 const minutesOf = (lessons: BoardLesson[]) => lessons.reduce((total, lesson) => total + lesson.minutes, 0);
 
 function LessonLines({ lessons, done }: { lessons: BoardLesson[]; done: boolean }) {
@@ -25,24 +26,27 @@ function LessonLines({ lessons, done }: { lessons: BoardLesson[]; done: boolean 
 /** Today's lessons, questions and reviews. Used on the dashboard and the plan page. */
 export function TodayCard({ data }: { data: ScheduleData }) {
   const { progress, ready } = useProgress();
-  if (!ready) return <section className={`${card} min-h-80 p-5 sm:p-6`}><h2 className="text-xl">Today</h2><p className="mt-2 text-soft">Loading your plan</p></section>;
+  if (!ready) return <section className={`${card} min-h-80 p-5 sm:p-6`}><h2 className="text-xl">Your list for today</h2><p className="mt-2 text-soft">Loading your plan</p></section>;
   const today = new Date();
   const day = weekPlan(lessonOrder(data, progress.path), data.lessons, progress, today).find((item) => item.state === "today");
   const rated = Object.values(progress.ratedOn).filter((key) => key === dayKey(today)).length;
   const questionsDone = rated >= DAILY_QUESTIONS;
-  const finished = day !== undefined && day.todo.length === 0 && questionsDone;
+  // Somebody who has not finished the first stage has nothing to answer interview questions with.
+  const path = pathOf(data.paths, progress.path);
+  const beginner = path?.id === data.paths[0]?.id && Object.keys(progress.ratings).length === 0 && !path?.stages[0]?.lessonIds.every((id) => progress.read.includes(id));
+  const finished = day !== undefined && day.todo.length === 0 && (questionsDone || beginner);
   const read = minutesOf(day?.done ?? []);
   return (
     <section aria-labelledby="today" className={`${card} flex flex-col p-5 sm:p-6`}>
-      <h2 id="today" className="text-xl">Today, {dayMonth.format(today)}</h2>
+      <h2 id="today" className="text-xl">Your list for {dayMonth.format(today)}</h2>
       <p className="mt-1 text-soft">{finished ? "That is everything for today. Well done." : day?.rest ? "A rest day. Read something only if you want to." : `${read} of ${progress.goal} minutes read`}</p>
       <ul className="my-3 divide-y divide-line">
         <LessonLines lessons={day?.done ?? []} done />
         <LessonLines lessons={day?.todo ?? []} done={false} />
-        <li className="flex min-h-11 items-start gap-3 py-2 leading-snug">
+        {!beginner && <li className="flex min-h-11 items-start gap-3 py-2 leading-snug">
           <Tick done={questionsDone} />
           <span><Link href="/interview?show=unrated" className={textLink}>Rate {DAILY_QUESTIONS} interview questions</Link><span className="text-sm text-soft">, {Math.min(rated, DAILY_QUESTIONS)} of {DAILY_QUESTIONS}</span></span>
-        </li>
+        </li>}
       </ul>
       <Link href="/plan" className={`${textLink} mt-auto w-fit`}>See the week</Link>
     </section>
@@ -59,7 +63,7 @@ export function ReviewCard() {
     <section aria-labelledby="review" className={`${card} p-5 sm:p-6`}>
       <h2 id="review" className="text-xl">Time to review</h2>
       {questions + lessons === 0 ? (
-        <p className="mt-2 text-soft">Nothing is due today. Every lesson you read comes back after a day, a week and a month, with one question. Interview questions come back sooner when they felt shaky.</p>
+        <p className="mt-2 text-soft">{progress.read.length === 0 ? "Finish a lesson today. We'll check it with one question tomorrow, next week and next month, so it stays." : "Nothing is due today. Each lesson comes back with one question after a day, a week and a month, so it stays."}</p>
       ) : (
         <>
           <p className="mt-1 text-soft">A second look after a few days is what makes it stick.</p>
@@ -77,8 +81,13 @@ const set = (change: Partial<Progress>) => updateProgress((current) => ({ ...cur
 
 export function PlanSettings({ data }: { data: ScheduleData }) {
   const { progress, ready } = useProgress();
-  const known = pathOf(data.paths, progress.path)?.id ?? "";
-  const end = ready ? finishDate(lessonOrder(data, known), progress, new Date()) : null;
+  const path = pathOf(data.paths, progress.path);
+  const known = path?.id ?? "";
+  const order = lessonOrder(data, known);
+  const firstRound = order.filter((lesson) => path?.stages.some((stage) => stage.lessonIds.includes(lesson.id)));
+  const oneRound = firstRound.length === order.length;
+  const roundEnd = ready ? finishDate(firstRound, progress, new Date()) : null;
+  const end = ready ? finishDate(order, progress, new Date()) : null;
   return (
     <section aria-labelledby="settings" className={`${card} p-5 sm:p-6`}>
       <h2 id="settings" className="text-xl">Your pace</h2>
@@ -98,7 +107,13 @@ export function PlanSettings({ data }: { data: ScheduleData }) {
         <input type="checkbox" checked={progress.weekends} disabled={!ready} onChange={(event) => set({ weekends: event.target.checked })} className="size-5 accent-action" />
         Study at weekends too
       </label>
-      <p role="status" className="mt-2 min-h-[1.6em] text-soft">{!ready ? "" : end ? `At this pace you finish around ${dayMonth.format(end)} ${end.getFullYear()}.` : "You have read every lesson in this plan."}</p>
+      <p role="status" className="mt-2 min-h-[1.6em] text-soft">{!ready ? "" : roundEnd ? `At this pace you finish ${oneRound ? "this path" : "the first round"} around ${fullDate(roundEnd)}.` : end ? "You have finished the first round. Go deeper only where you want to." : "You have read every lesson in this plan."}</p>
+      {!oneRound && end && (
+        <details className="mt-1">
+          <summary className="flex min-h-11 w-fit items-center font-bold text-action underline decoration-1 underline-offset-4">See the whole road</summary>
+          <p className="text-soft">All {order.length} lessons, including the parts for experts, would take until about {fullDate(end)}. You do not need them all to start working.</p>
+        </details>
+      )}
     </section>
   );
 }
@@ -152,11 +167,11 @@ export function StreakCard() {
   return (
     <section aria-labelledby="streak" className={`${card} p-5 sm:p-6`}>
       <h2 id="streak" className="text-xl">Your streak</h2>
-      <p className="mt-2"><span className="block text-5xl leading-tight font-bold tabular-nums">{now}</span> {now === 1 ? "day" : "days"} in a row, best {best}</p>
-      <p className="mt-1 min-h-[3.2em] text-soft">{!ready ? "" : studied ? "Today is counted." : now > 0 ? "Read a lesson or rate a question today to keep it." : "Read a lesson or rate a question to start one."}</p>
+      {best > 0 && <p className="mt-2"><span className="block text-5xl leading-tight font-bold tabular-nums">{now}</span> {now === 1 ? "day" : "days"} in a row, best {best}</p>}
+      <p className="mt-1 min-h-[3.2em] text-soft">{!ready ? "" : studied ? "Today is counted." : now > 0 ? "Read a lesson or rate a question today to keep it." : best > 0 ? "Read a lesson or rate a question to start a new one." : "It starts with the first lesson you finish."}</p>
       <div aria-hidden="true" className="mt-3 grid w-fit grid-flow-col grid-rows-7 gap-1">
         {ready && cells.map((key) => (
-          <span key={key} className={`size-5 rounded-sm ${key > dayKey(today) ? "" : progress.days.includes(key) ? "bg-action" : "bg-line"} ${key === dayKey(today) ? "outline-2 outline-offset-1 outline-ink" : ""}`} />
+          <span key={key} className={`size-5 rounded-sm ${key > dayKey(today) ? "" : progress.days.includes(key) ? "bg-progress" : "bg-rail"} ${key === dayKey(today) ? "outline-2 outline-offset-1 outline-ink" : ""}`} />
         ))}
       </div>
       <p className="mt-2 text-sm text-soft">{ready && `${active} study ${active === 1 ? "day" : "days"} in the last ${WEEKS} weeks. Each column is a week, Monday first.`}</p>

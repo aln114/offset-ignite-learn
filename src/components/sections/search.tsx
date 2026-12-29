@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { field, quietButton } from "@/components/ui/button";
-import { parseItems, searchItems, type SearchItem } from "@/lib/search";
+import { parseItems, searchItems, suggestQuery, type SearchItem } from "@/lib/search";
 
 type Load = { status: "idle" | "loading" | "failed" } | { status: "ready"; items: SearchItem[] };
 
@@ -55,7 +55,9 @@ export function Search() {
   }, [open]);
 
   const close = () => dialog.current?.close();
-  const results = load.status === "ready" ? searchItems(load.items, query) : [];
+  const found = load.status === "ready" ? searchItems(load.items, query) : [];
+  const meant = load.status === "ready" && found.length === 0 && query.trim() !== "" ? suggestQuery(load.items, query) : null;
+  const results = load.status === "ready" && meant ? searchItems(load.items, meant) : found;
 
   return (
     <>
@@ -71,16 +73,17 @@ export function Search() {
         aria-label="Search"
         onClose={() => setQuery("")}
         onClick={(event) => { if (event.target === dialog.current) close(); }}
-        className="mx-auto mt-[8vh] w-[min(40rem,calc(100vw-2rem))] rounded-xl bg-sheet p-0 text-ink backdrop:bg-[#0d1a2b]/60"
+        className="mx-auto mt-[8vh] w-[min(40rem,calc(100vw-2rem))] rounded-xl bg-sheet p-0 text-ink backdrop:bg-[#0b1220]/60"
       >
         <div className="p-4">
           <div className="flex gap-2">
-            <input type="text" inputMode="search" autoComplete="off" autoFocus value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search lessons, questions and labs" placeholder="Try offsets or timeout" className={field} />
+            <input type="text" inputMode="search" autoComplete="off" autoFocus value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search lessons, questions and labs" placeholder="Try loops, Git or Docker" className={field} />
             <button type="button" onClick={close} className={quietButton}>Close</button>
           </div>
           <div role="status" className="mt-3 text-soft">
             {load.status === "loading" && "Loading search"}
-            {load.status === "ready" && query.trim() !== "" && results.length === 0 && `Nothing matches "${query.trim()}". Try a single word, such as consumer.`}
+            {load.status === "ready" && query.trim() !== "" && results.length === 0 && `Nothing matches "${query.trim()}". Try a single word, such as loops.`}
+            {meant && results.length > 0 && <>Nothing matches &quot;{query.trim()}&quot;. Did you mean <button type="button" onClick={() => setQuery(meant)} className="min-h-11 font-bold text-action underline underline-offset-4">{meant}</button>?</>}
             {load.status === "ready" && results.length > 0 && <span className="sr-only">{results.length} results</span>}
           </div>
           {load.status === "failed" && (

@@ -36,7 +36,7 @@ export function BreakerLab() {
         {states.map((state) => {
           const active = state.id === breaker.state;
           return (
-            <li key={state.id} aria-current={active ? "true" : undefined} className={`border-field p-4 not-first:border-t md:not-first:border-t-0 md:not-first:border-l ${active ? "bg-marker text-[#17212f]" : "bg-sheet"}`}>
+            <li key={state.id} aria-current={active ? "true" : undefined} className={`border-field p-4 not-first:border-t md:not-first:border-t-0 md:not-first:border-l ${active ? "bg-marker text-[#0f1b33]" : "bg-sheet"}`}>
               <strong className="text-xl">{state.title}</strong><p className="mt-1">{state.text}</p>
             </li>
           );

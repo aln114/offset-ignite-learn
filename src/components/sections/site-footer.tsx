@@ -11,7 +11,6 @@ export function SiteFooter() {
         <p>{site.name} is an independent study site. Java, Spring, Apache Kafka and AWS belong to their owners.</p>
         <ul className="flex flex-wrap gap-x-6">
           <li><TourButton className={link}>Take the tour</TourButton></li>
-          <li><Link href="/glossary" className={link}>Glossary</Link></li>
           <li><Link href="/your-data" className={link}>Your data</Link></li>
           <li><Link href="/about" className={link}>About and privacy</Link></li>
         </ul>

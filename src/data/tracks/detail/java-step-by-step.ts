@@ -4,7 +4,7 @@ import type { Lesson } from "../../types";
 export const javaStepByStepLessons: Lesson[] = [
   {
     slug: "java-first-program-by-hand",
-    title: "Your first program, by hand",
+    title: "Compile and run Java yourself",
     summary: "Install Java, compile and start a program in a terminal, try the short form of Java 25, and read the typical first error messages.",
     level: "beginner",
     minutes: 11,

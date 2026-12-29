@@ -23,11 +23,15 @@ git clone git@github.com:example/shop.git        # through SSH`),
       text("With HTTPS you sign in with a token, which a credential helper can remember. With SSH, a key on your computer does it, and only the public half goes to the server."),
       heading("What Git should not see"),
       code(".gitignore", `
-target/          # a folder
-*.log            # every log file
-!important.log   # except this one
-/local.properties  # only at the top level
+# a folder
+target/
+# every log file, except this one
+*.log
+!important.log
+# only at the top level
+/local.properties
 .env`),
+      text("A comment needs its own line here. Behind a pattern, Git would read it as part of the name, and the pattern would match nothing."),
       heading("Remotes"),
       code("Names for other copies", `
 git remote -v
@@ -48,6 +52,7 @@ git log --since="2 weeks ago" --author=Asha
 git log -S "DISCOUNT" --oneline           # commits that added or removed this text
 git log main..discount-codes              # on the branch, but not in main
 git log -L :total:Price.java              # the history of one function`),
+      text("For Java, the last command needs one line in a file `.gitattributes`: `*.java diff=java`. Without it, Git does not see where an indented method begins, and answers \"no match\"."),
       note("Short names help if you type a command all day: `git config --global alias.st status`. Then `git st` works."),
     ],
     check: {

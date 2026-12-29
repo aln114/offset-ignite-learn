@@ -32,7 +32,7 @@ export default async function SmallProjectPage({ params }: Props) {
     <>
       <p className="mb-3"><Link href={stage?.href ?? "/project"} className={textLink}>{stage ? `Stage: ${stage.title}` : "All projects"}</Link></p>
       <article className={`${card} p-5 sm:p-8`}>
-        <h1 className="text-3xl sm:text-4xl">{project.title}</h1>
+        <h1 className="text-3xl sm:text-[2.5rem]">{project.title}</h1>
         <p className="mt-2 text-soft">{project.summary} About {hours(project.minutes)}.</p>
         <div className="mt-6 max-w-[72ch] text-[1.0625rem]"><LessonBody blocks={project.body} /></div>
         <section aria-labelledby="done" className="mt-10 max-w-[72ch] border-t border-line pt-6">

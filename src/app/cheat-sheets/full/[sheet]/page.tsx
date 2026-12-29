@@ -27,7 +27,7 @@ export default async function FullSheetPage({ params }: PageProps<"/cheat-sheets
   return (
     <div data-track={sheet.tracks[0]}>
       <p className="mb-3 print:hidden"><Link href="/cheat-sheets" className={textLink}>All cheat sheets</Link></p>
-      <h1 className="text-3xl sm:text-4xl print:text-2xl">{sheet.title} cheat sheet</h1>
+      <h1 className="text-3xl sm:text-[2.5rem] print:text-2xl">{sheet.title} cheat sheet</h1>
       {intro.map((line) => <p key={line} className="mt-2 max-w-[68ch] text-soft"><Inline text={line} /></p>)}
       <div className="my-6 flex flex-wrap gap-3 print:hidden">
         <PrintButton />

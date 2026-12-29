@@ -18,7 +18,7 @@ export const gitDetail: Lesson[] = [
       code("Precise questions", `
 git log --oneline --graph --all
 git log -S'maxRetries' -p              # when did this text appear or vanish?
-git log -L :transfer:Bank.java         # the history of one function
+git log -L :transfer:Bank.java         # one function (needs *.java diff=java in .gitattributes)
 git log --since='2 weeks ago' --author=asha -- src/
 git shortlog -sn
 git blame -w -C -L 40,60 Bank.java     # ignores spaces, follows moved lines`),
@@ -180,7 +180,7 @@ git svn dcommit         # send yours, one revision for each commit`),
 git grep -n "retryCount"                  # where is it now?
 git log -S"retryCount" --oneline          # which commits added or removed it?
 git log -G"retry.*=" --oneline            # which changed a line that fits this pattern?
-git log -L :pay:src/Payment.java          # history of one function`),
+git log -L :pay:src/Payment.java          # one function (needs *.java diff=java in .gitattributes)`),
       text("`git blame -w -C file` shows who wrote each line. `-w` ignores spaces, and `-C` finds lines that were moved from other files."),
       heading("Two dots and three"),
       list(

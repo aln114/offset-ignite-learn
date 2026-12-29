@@ -552,7 +552,7 @@ kcontext.getKieRuntime().signalEvent("checked", number);`),
 RuleFlowProcessFactory f = RuleFlowProcessFactory.createProcess("com.example.greeting");
 f.name("Greeting").version("1.0").packageName("com.example")
  .startNode(1).name("Start").done()
- .actionNode(2).name("Greet").action("java", "System.out.println(\\"Hello\\");").done()
+ .actionNode(2).name("Greet").action(Dialect.JAVA, "System.out.println(\\"Hello\\");").done()
  .endNode(3).name("End").done()
  .connection(1, 2)
  .connection(2, 3);
@@ -606,6 +606,7 @@ public class RepairTest extends JbpmJUnitBaseTestCase {
         manager.disposeRuntimeEngine(engine);
     }
 }`),
+      text("We ran both tests of this page with version 7.74.1 on Java 11, and they pass. On Java 21 this old engine does not start, because Java has removed a class that it needs."),
       heading("What the constructor means"),
       list(
         "`super()`: no data source, all in memory. For processes without user tasks.",
@@ -789,7 +790,7 @@ Map<String, Object> props = new HashMap<>();
 props.put("jbpm.audit.jms.transacted", true);
 props.put("jbpm.audit.jms.connection.factory", factory);
 props.put("jbpm.audit.jms.queue", queue);
-session.addProcessEventListener(
+session.addEventListener(
         AuditLoggerFactory.newInstance(Type.JMS, session, props));`),
       text("With `transacted` set to true, a message is sent only if the engine's work succeeds. Another program reads the queue and writes the rows."),
       text("You can add your own listener that writes only what your reports need into a table of your own. This keeps reports quick and independent of the engine's tables."),

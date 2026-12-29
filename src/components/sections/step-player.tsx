@@ -10,7 +10,7 @@ const loadFeatures = () => import("./motion-features").then((module) => module.d
 
 const tones: Record<Tone, string> = {
   plain: "border-field bg-sheet text-ink",
-  look: "border-2 border-[#17212f] bg-marker font-bold text-[#17212f] dark:border-marker",
+  look: "border-2 border-[#0f1b33] bg-marker font-bold text-[#0f1b33] dark:border-marker",
   done: "border-2 border-good bg-sheet font-bold text-good",
   off: "border-dashed border-field bg-transparent text-soft",
 };
@@ -73,9 +73,9 @@ function Line({ from, to, label, arrow }: { from: GraphNode; to: GraphNode; labe
 }
 
 const shapes: Record<Tone, string> = {
-  plain: "fill-sheet stroke-field", look: "fill-marker stroke-[#17212f] dark:stroke-marker", done: "fill-sheet stroke-good", off: "fill-page stroke-field",
+  plain: "fill-sheet stroke-field", look: "fill-marker stroke-[#0f1b33] dark:stroke-marker", done: "fill-sheet stroke-good", off: "fill-page stroke-field",
 };
-const words: Record<Tone, string> = { plain: "fill-ink", look: "fill-[#17212f] font-bold", done: "fill-good font-bold", off: "fill-soft" };
+const words: Record<Tone, string> = { plain: "fill-ink", look: "fill-[#0f1b33] font-bold", done: "fill-good font-bold", off: "fill-soft" };
 
 function Graph({ nodes, edges, arrows, height, frame }: { nodes: GraphNode[]; edges: Edge[]; arrows: boolean; height: number; frame: GraphFrame }) {
   const find = (id: string) => nodes.find((node) => node.id === id);

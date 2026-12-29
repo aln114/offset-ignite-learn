@@ -2,6 +2,25 @@ import type { Diagram } from ".";
 
 export const ciCd: Diagram[] = [
   {
+    lesson: "your-service-on-the-internet",
+    after: "A server that stays",
+    caption: "One push, and a few minutes later everybody sees the new version.",
+    alt: "You push to GitHub; GitHub to Platform builds the image; Platform builds the image to Your service runs; A phone, anywhere to Your service runs",
+    nodes: [
+      { id: "a", shape: "box", col: 0, row: 0, label: "You push" },
+      { id: "b", shape: "box", col: 1, row: 0, label: "GitHub" },
+      { id: "c", shape: "box", col: 2, row: 0, label: "Platform builds the image" },
+      { id: "d", shape: "strong", col: 2, row: 1, label: "Your service runs" },
+      { id: "e", shape: "box", col: 1, row: 1, label: "A phone, anywhere" },
+    ],
+    links: [
+      { from: "a", to: "b" },
+      { from: "b", to: "c" },
+      { from: "c", to: "d" },
+      { from: "e", to: "d" },
+    ],
+  },
+  {
     lesson: "a-pipeline-from-git",
     after: "Put the quick checks first",
     caption: "Cheap checks come first. The same package goes through all later stages.",

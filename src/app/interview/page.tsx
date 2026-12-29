@@ -12,7 +12,7 @@ export const metadata = pageMetadata(
 export default function InterviewPage() {
   return (
     <>
-      <PageHeader title="Interview questions">Answer out loud first, then open the question and compare. Rate how it went, and come back to the shaky ones.</PageHeader>
+      <PageHeader title="Interview questions">One topic at a time. Answer out loud first, then open the question and compare. Rate how it went, and the shaky ones come back.</PageHeader>
       <p className="mb-6"><Link href="/interview/mock" className={primaryButton}>Start a mock interview</Link></p>
       <QuestionList groups={tracks.map(({ id, title, questions }) => ({ id, title, questions }))} />
     </>

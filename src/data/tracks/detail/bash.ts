@@ -29,7 +29,7 @@ tr -cs '[:alpha:]' '\\n' < book.txt | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn
 find . -type f -name '*.log' -size +10M -mtime +7 -print
 find . \\( -name '*.tmp' -o -name '*~' \\) -delete        # look with -print first
 find . -name '*.jpg' -print0 | xargs -0 -P4 -n1 jpegoptim
-find . -newer stamp -exec cp -t backup/ {} +`),
+find src -type f -newer stamp -exec cp -t backup/ {} +`),
       text("`-exec ... {} +` passes many names at once, `\\;` calls once for each. `locate` asks a list that is renewed at night. `grep -rniE 'error|warn' --include='*.log' .` searches inside, `-l` only names, `-v` the rest, `-o` only the hit, and `-A3` three lines after it."),
       heading("Packing"),
       list(

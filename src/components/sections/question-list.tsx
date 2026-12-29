@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { card, field, quietButton } from "@/components/ui/button";
+import { card, field, primaryButton, quietButton } from "@/components/ui/button";
 import { Inline } from "@/components/ui/inline";
 import type { InterviewQuestion } from "@/data/types";
 import { ratings, setRating, type Rating } from "@/lib/progress";
@@ -40,13 +40,17 @@ export function QuestionList({ groups }: { groups: QuestionGroup[] }) {
   const list = useRef<HTMLDivElement>(null);
 
   const show = pickedShow ?? showOptions.find((option) => option.value === linkedShow)?.value ?? "all";
-  const wanted = pickedTrack ?? linkedTrack;
-  const track = groups.some((group) => group.id === wanted) ? wanted : "all";
+  const wanted = pickedTrack ?? (linkedTrack || groups.find((group) => group.questions.some((item) => item.id === linkedQuestion))?.id);
   // Questions rated during this visit stay in the list, so it does not jump while you work through it.
   const [due, setDue] = useState<string[] | null>(null);
   if (ready && show === "due" && due === null) setDue(dueQuestions(progress, new Date()));
   if (show !== "due" && due !== null) setDue(null);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  // One topic at a time, starting with the one read last. Only a search or a filter looks through all of them.
+  const lastRead = progress.read.at(-1)?.split("/")[0];
+  const known = (id: string | undefined) => groups.find((group) => group.id === id && group.questions.length > 0)?.id;
+  const track = known(wanted) ?? (wanted === "all" || words.length > 0 || show !== "all" ? "all" : known(lastRead) ?? known("java") ?? "all");
+  const next = track === "all" ? undefined : groups.slice(groups.findIndex((group) => group.id === track) + 1).find((group) => group.questions.length > 0);
   const visible = groups
     .filter((group) => track === "all" || group.id === track)
     .map((group) => ({
@@ -63,12 +67,19 @@ export function QuestionList({ groups }: { groups: QuestionGroup[] }) {
 
   const reset = () => { setPickedTrack("all"); setQuery(""); setShow("all"); };
 
+  // The linked question is not in the page that the server sends, so the browser cannot scroll to it by itself.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  }, []);
+
   // A link to a question must reveal it even when filters would hide it.
   useEffect(() => {
     const reveal = () => {
       const id = window.location.hash.slice(1);
-      if (!groups.some((group) => group.questions.some((item) => item.id === id))) return;
-      setPickedTrack("all");
+      const home = groups.find((group) => group.questions.some((item) => item.id === id));
+      if (!home) return;
+      setPickedTrack(home.id);
       setQuery("");
       setShow("all");
       setToggled((current) => ({ ...current, [id]: true }));
@@ -110,7 +121,7 @@ export function QuestionList({ groups }: { groups: QuestionGroup[] }) {
       {shown.length === 0 && (
         <p className="mt-6">{show === "due" ? "Nothing is due for review right now." : "No questions match these filters."} <button type="button" onClick={reset} className="font-bold text-action underline underline-offset-4">Show all questions</button></p>
       )}
-      <div ref={list} className="mt-4 space-y-8">
+      <div ref={list} tabIndex={-1} className="mt-4 scroll-mt-24 space-y-8 outline-none">
         {visible.map((group) => (
           <section key={group.id} aria-labelledby={`group-${group.id}`}>
             <h2 id={`group-${group.id}`} className="mb-3 text-xl">{group.title}</h2>
@@ -149,6 +160,9 @@ export function QuestionList({ groups }: { groups: QuestionGroup[] }) {
           </section>
         ))}
       </div>
+      {next && shown.length > 0 && (
+        <p className="mt-6"><button type="button" onClick={() => { setPickedTrack(next.id); requestAnimationFrame(() => { list.current?.scrollIntoView(); list.current?.focus({ preventScroll: true }); }); }} className={primaryButton}>Next topic: {next.title}</button></p>
+      )}
     </>
   );
 }

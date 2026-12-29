@@ -1461,7 +1461,7 @@ static int bestRectangle(int[][] m) {
 S(r2, c2) - S(r1-1, c2) - S(r2, c1-1) + S(r1-1, c1-1)`),
       text("The corner is taken away twice, so it is added once again."),
       heading("A rectangle of words"),
-      text("\"Every row is a word, and every column is a word. Find the largest.\" Group the words by length. Begin with the largest possible area. Put in rows, and stop as soon as one column is not the beginning of any word."),
+      text("\"Every row is a word, and every column is a word. Find the largest.\" Group the words by length. Begin with the largest possible area. Put in rows, and stop as soon as one column is not the beginning of any word. The set `starts` holds all these beginnings, and the empty text too, because the columns are empty before the first row."),
       code("Grow.java", `
 static boolean grow(List<String> rows, int height, List<String> rowWords,
                     Set<String> starts, Set<String> columnWords) {

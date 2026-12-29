@@ -1566,6 +1566,7 @@ time.sleep(1.5)`),
   512 ms  money: the bank said 504
   513 ms  loans: got 504`),
       text("In the first run, loans has long given up, and two services go on working for a page that nobody sees. Under load, this is deadly, because the most work is done when nobody can use the result. In the second run, everybody stops early, and loans gets a clear answer before its own limit."),
+      text("In the first run, Python also prints a long message that ends with BrokenPipeError, once for each service. It is left out above. It means: I had an answer, but the caller was gone."),
       text("Send the remaining time and not a clock time, because clocks of two machines differ. gRPC has this built in and calls it a deadline. With HTTP, agree on a header."),
       text("There is a second lesson in it: before you start expensive work, look if it can still be finished. The same is true for breakers. If the breaker for money is open, do not first reserve the drill and then find it out."),
       heading("Two kinds of waiting"),

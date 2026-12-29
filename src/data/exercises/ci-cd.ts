@@ -114,6 +114,20 @@ moved {
       answer: "How often you deploy, time from commit to production, share of failed changes, time to recover.",
     },
   ],
+  "your-service-on-the-internet": [
+    {
+      task: "What port does `server.port=${PORT:8080}` give on your laptop, and what port when `PORT` is 10000?",
+      answer: "8080 on the laptop, where `PORT` is not set, and 10000 on the platform.",
+    },
+    {
+      task: "You add three books online. The next morning the list is empty. Why, and what would help?",
+      answer: "The free server slept and started again with a fresh disk. A database outside the container, or a paid disk, would keep them.",
+    },
+    {
+      task: "A friend wants to use your public book service for the names and phone numbers of a club. What do you say?",
+      answer: "No. There is no login, so anybody with the address could read them. It would first need users, passwords and a proper database.",
+    },
+  ],
   "tests-in-the-pipeline": [
     {
       task: "Sort by stage: unit test of a rule; a whole order through the page; 500 orders per second.",

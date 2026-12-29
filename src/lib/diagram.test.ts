@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { diagrams } from "../data/diagrams";
+import { phoneCaption } from "../data/diagrams/phone-captions";
 import { tracks } from "../data/tracks";
-import { crosses, layoutDiagram, wrapLabel } from "./diagram";
+import { boardPaths, firstRoundOf } from "./board";
+import { crosses, layoutDiagram, PHONE_WIDTH, phoneLayout, wrapLabel } from "./diagram";
 
 const all = Object.entries(diagrams).flatMap(([track, list]) => list.map((diagram) => ({ name: `${track}/${diagram.lesson}: ${diagram.caption}`, track, diagram })));
 
@@ -43,9 +45,20 @@ describe("diagrams", () => {
           if (ends.includes(node.id) || nodes.some((item) => item.edge === node.id && ends.includes(item.id))) continue;
           if (crosses(points, node)) problems.push(`${name}: ${ends.join(" to ")} crosses ${node.id}`);
         }
-        if (link.label && y1 === y2 && link.label.length * 6 > Math.abs(x2 - x1)) problems.push(`${name}: no room for "${link.label}"`);
+        if (link.label && y1 === y2 && link.label.length * 6.9 > Math.abs(x2 - x1)) problems.push(`${name}: no room for "${link.label}"`);
       });
     }
     expect(problems).toEqual([]);
+  });
+
+  it("fit a phone in every lesson of the first round, and in most others", () => {
+    const early = new Set(firstRoundOf(boardPaths[0]!).flatMap((step) => step.lessons.map((lesson) => lesson.id)));
+    const wide = all.filter(({ diagram }) => layoutDiagram(diagram).width > PHONE_WIDTH && !phoneLayout(diagram));
+    expect(wide.filter(({ track, diagram }) => early.has(`${track}/${diagram.lesson}`)).map(({ name }) => name)).toEqual([]);
+    expect(wide.length).toBeLessThan(all.length / 6);
+    // A caption that names a side needs its own words on a phone, or keeps the wide picture.
+    const sides = all.filter(({ diagram }) => phoneLayout(diagram) && /\b(on the (left|right)|to the (left|right)(?! type)|left to right|read upwards|at the (left|right))\b/i.test(diagram.caption));
+    expect(sides.filter(({ diagram }) => !phoneCaption(diagram.caption)).map(({ name }) => name)).toEqual([]);
+    for (const { name, diagram } of all) expect(phoneLayout(diagram)?.width ?? 0, name).toBeLessThanOrEqual(PHONE_WIDTH);
   });
 });

@@ -5,7 +5,7 @@ export interface BoardLesson { id: string; href: string; title: string; minutes:
 export const levelNames: Record<Level, string> = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" };
 
 /** A learning path with its lessons looked up. */
-export interface BoardStep { id?: string; title: string; why: string; round?: { title: string; text: string }; project?: string; lessons: BoardLesson[] }
+export interface BoardStep { id?: string; title: string; why: string; can?: string; round?: { title: string; text: string }; project?: string; lessons: BoardLesson[] }
 
 export interface BoardPath { id: string; title: string; audience: string; summary: string; steps: BoardStep[] }
 

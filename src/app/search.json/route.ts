@@ -7,15 +7,17 @@ import { projectSteps } from "@/data/project";
 import { smallProjects } from "@/data/projects";
 import { fullSheets } from "@/data/sheets";
 import { allLessons, tracks } from "@/data/tracks";
+import { boardPaths, firstRoundOf } from "@/lib/board";
 import type { SearchItem } from "@/lib/search";
 
 export const dynamic = "force-static";
 
 export function GET() {
+  const early = new Set(boardPaths.slice(0, 1).flatMap((path) => firstRoundOf(path).flatMap((step) => step.lessons.map((lesson) => lesson.id))));
   const items: SearchItem[] = [
     ...tracks.map((track) => ({ title: track.title, detail: track.description, kind: "Track" as const, href: `/learn/${track.id}` })),
-    ...allLessons.map(({ lesson, track, href }) => ({
-      title: lesson.title, detail: `${track.title}. ${lesson.summary}`, kind: "Lesson" as const, href,
+    ...allLessons.map(({ id, lesson, track, href }) => ({
+      title: lesson.title, detail: `${track.title}. ${lesson.summary}`, kind: "Lesson" as const, href, ...(early.has(id) ? { first: true as const } : {}),
     })),
     ...labs.map((lab) => ({ title: lab.title, detail: lab.summary, kind: "Lab" as const, href: lab.href })),
     ...javaTasks.map((task) => ({ title: task.title, detail: "Java exercise with checks", kind: "Lab" as const, href: `/labs/java/${task.id}` })),

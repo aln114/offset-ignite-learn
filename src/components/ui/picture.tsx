@@ -3,13 +3,13 @@ import { describePicture } from "@/lib/sheet";
 import { DiagramFigure } from "./diagram";
 
 const paint = (mark: "" | "strong" | "soft") =>
-  mark === "strong" ? { fill: "var(--track)", stroke: "var(--track)" } : { fill: "var(--sheet)", stroke: "var(--ink)", strokeDasharray: mark === "soft" ? "5 4" : undefined };
-const ink = (mark: string) => (mark === "strong" ? "#fff" : "var(--ink)");
+  mark === "strong" ? { fill: "var(--ink)", stroke: "var(--ink)" } : { fill: mark === "soft" ? "none" : "var(--page)", stroke: "var(--field)", strokeDasharray: mark === "soft" ? "5 4" : undefined };
+const ink = (mark: string) => (mark === "strong" ? "var(--sheet)" : "var(--ink)");
 
 function Frame({ picture, width, height, children }: { picture: Picture; width: number; height: number; children: React.ReactNode }) {
   return (
     <figure className="my-4 min-w-0">
-      <div className="overflow-x-auto rounded-lg border border-line bg-page" tabIndex={0} role="group" aria-label={`Picture: ${picture.caption}`}>
+      <div className="overflow-x-auto rounded-2xl border border-line bg-sheet py-2" tabIndex={0} role="group" aria-label={`Picture: ${picture.caption}`}>
         <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={describePicture(picture)} className="mx-auto block max-w-none" fontSize={14}>{children}</svg>
       </div>
       <figcaption className="mt-2 text-sm text-soft">{picture.caption}</figcaption>
@@ -64,8 +64,8 @@ function Graph({ picture }: { picture: GraphPicture }) {
         const [sx, sy, ex, ey] = [a.x + ux * edgeOf(a.w), a.y + uy * edgeOf(a.w), b.x - ux * edgeOf(b.w), b.y - uy * edgeOf(b.w)];
         return (
           <g key={index}>
-            <path d={`M${sx} ${sy}L${ex} ${ey}`} stroke={edge.strong ? "var(--track)" : "var(--soft)"} strokeWidth={edge.strong ? 4 : 1.5} strokeDasharray={edge.dashed ? "5 4" : undefined} />
-            {edge.arrow && <path d={`M${ex} ${ey}L${ex - 10 * ux + 5 * uy} ${ey - 10 * uy - 5 * ux}L${ex - 10 * ux - 5 * uy} ${ey - 10 * uy + 5 * ux}z`} fill={edge.strong ? "var(--track)" : "var(--soft)"} />}
+            <path d={`M${sx} ${sy}L${ex} ${ey}`} stroke={edge.strong ? "var(--ink)" : "var(--soft)"} strokeWidth={edge.strong ? 4 : 1.5} strokeDasharray={edge.dashed ? "5 4" : undefined} />
+            {edge.arrow && <path d={`M${ex} ${ey}L${ex - 10 * ux + 5 * uy} ${ey - 10 * uy - 5 * ux}L${ex - 10 * ux - 5 * uy} ${ey - 10 * uy + 5 * ux}z`} fill={edge.strong ? "var(--ink)" : "var(--soft)"} />}
           </g>
         );
       })}
@@ -84,7 +84,7 @@ function Graph({ picture }: { picture: GraphPicture }) {
       {picture.edges.map((edge, index) => {
         if (!edge.label) return null;
         const [a, b] = [place.get(edge.from)!, place.get(edge.to)!];
-        return <text key={index} x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 4} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)" stroke="var(--page)" strokeWidth={5} paintOrder="stroke">{edge.label}</text>;
+        return <text key={index} x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 4} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)" stroke="var(--sheet)" strokeWidth={5} paintOrder="stroke">{edge.label}</text>;
       })}
     </Frame>
   );

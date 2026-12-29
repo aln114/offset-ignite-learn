@@ -6,6 +6,7 @@ export const networking: Diagram[] = [
     after: "Five layers",
     caption: "Each layer adds its own envelope on the way out. The receiver opens them in reverse order.",
     alt: "Application: message to Transport: ports; Transport: ports to Network: IP address; Network: IP address to Link: frame; Link: frame to Cable or radio; Cable or radio to Link; Link to Network; Network to Transport; Transport to Application",
+    phone: { a: [0, 0], b: [0, 1], c: [0, 2], d: [0, 3], w: [0, 4], e: [1, 0], f: [1, 1], g: [1, 2], h: [1, 3] },
     nodes: [
       { id: "a", shape: "box", col: 0, row: 0, label: "Application: message" },
       { id: "b", shape: "box", col: 0, row: 1, label: "Transport: ports" },

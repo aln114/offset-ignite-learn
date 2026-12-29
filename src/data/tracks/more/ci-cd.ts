@@ -55,6 +55,76 @@ export const ciCdMore: Lesson[] = [
     },
   },
   {
+    slug: "your-service-on-the-internet",
+    title: "Put your service on the internet",
+    summary: "Give your own service a real web address, first for ten minutes from your laptop, then on a server that updates itself after each push.",
+    level: "beginner",
+    minutes: 11,
+    body: [
+      text("`localhost` means \"this computer\". Nobody else can open it. In this lesson your service gets an address that works on any phone in the world. You need a service in a container, such as the book service, and its code on GitHub or GitLab."),
+      heading("What a public address needs"),
+      list(
+        "A computer that is always on and that others can reach. This is the server.",
+        "A name instead of numbers, such as `books.example.com`.",
+        "HTTPS, so that nobody on the way can read or change what is sent.",
+      ),
+      text("You could set up all three by hand. A hosting platform does it for you: you hand over the code, and it builds the image, starts it, and gives it a name with HTTPS."),
+      heading("Before you open the door"),
+      text("On the internet, strangers and their programs find each address, often within hours. The book service has no login, so everybody who knows the address can read and add books."),
+      list(
+        "Put only invented data in it. No real names, no addresses, nothing private.",
+        "Search your project for passwords and keys. None may be in the code, and none in an older commit.",
+        "Take it down when you no longer need it.",
+      ),
+      heading("Ten minutes from your laptop"),
+      text("The quickest way needs no server. A tunnel is a small program on your computer that connects to a public server, and requests travel back through this connection. Cloudflare offers one without an account. Install `cloudflared` from its download page, start your service, and open a second terminal:"),
+      code("A second terminal", `
+cloudflared tunnel --url http://localhost:8080`),
+      text("It prints an address that ends in `trycloudflare.com`. Add `/api/books` to it, and open it on your phone with the Wi-Fi turned off. The answer comes from your laptop."),
+      text("Stop the program with Ctrl+C, and the address is dead. Each start gives a new one. This is for showing and testing, not for real users."),
+      heading("The port comes from outside"),
+      text("On your computer you choose the port. On a platform, the platform chooses it, and tells your program in the environment variable `PORT`. Spring Boot can read it with one line:"),
+      code("src/main/resources/application.properties", `
+server.port=\${PORT:8080}`),
+      text("In words: take the value of `PORT`, and if there is none, take 8080. So the same image runs on your laptop and on the server. Try it before you go on:"),
+      code("Act like the platform", `
+docker build --tag book-service .
+docker run --rm -e PORT=10000 -p 10000:10000 book-service
+curl http://localhost:10000/api/books`),
+      note("Type the `curl` line in a second terminal, because the container keeps the first one busy. Then commit the change and push it."),
+      heading("A server that stays"),
+      text("Many platforms can run a container. We take Render as the example, because it has a free plan and reads your `Dockerfile`. The words differ elsewhere, the steps hardly do."),
+      steps(
+        "Make an account, and connect it to GitHub or GitLab. Give it access to this one project only.",
+        "Choose New, then Web Service, and pick your project.",
+        "As the language, choose Docker. As the plan, choose Free.",
+        "Press the button to deploy, and read the log. You will know the lines from your own terminal: the build, then the start of Spring Boot.",
+        "Open the address at the top, which ends in `onrender.com`, with `/api/books` behind it.",
+      ),
+      text("Now change something small, such as a message, and push it to `main`. The platform sees the push, builds a new image and replaces the old one. That is continuous deployment. Your pipeline should be green first: platforms have a setting that waits for the checks."),
+      heading("What free means"),
+      list(
+        "The service falls asleep after 15 minutes without a request. The next visitor waits about a minute.",
+        "The disk is not kept. Books in an H2 file are gone after each new version, each restart and each sleep.",
+        "A free database exists, but it ends after 30 days.",
+      ),
+      text("For a first service this is fine. For one that people rely on, you pay for a small server and a database outside the container. Compare prices on the day you need it, because they change. These limits are from December 2026."),
+      heading("When it does not start"),
+      list(
+        "\"No open ports\": the program listens on another port. Check the `server.port` line, and that you pushed it.",
+        "The build works on your laptop but not there: a file is missing in Git. Look at `git status`.",
+        "It starts and is killed: there is too little memory. Read the last lines of the log.",
+        "404 on the plain address: that is right, if your service has nothing at `/`. Add `/api/books`.",
+      ),
+    ],
+    check: {
+      question: "Your service runs well on your laptop on port 8080. On the platform it is reported as not reachable. What is the first thing to check?",
+      options: ["Whether it reads its port from the variable `PORT`", "Whether the laptop is turned on", "Whether it has enough books", "Whether Java is installed on your phone"],
+      answer: 0,
+      why: "The platform chooses the port and sends requests there. A program that insists on 8080 never hears them.",
+    },
+  },
+  {
     slug: "tests-in-the-pipeline",
     title: "Tests in the pipeline",
     summary: "Give each stage a purpose: fast commit checks, acceptance tests in the language of users, load tests and exploration.",

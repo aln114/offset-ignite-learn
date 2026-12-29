@@ -14,7 +14,7 @@ export const kafkaDetail: Lesson[] = [
       code("With Docker", `
 docker run -d --name kafka -p 9092:9092 apache/kafka:latest
 docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders --partitions 3
-docker exec -it kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders --property parse.key=true --property key.separator=:
+docker exec -it kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders --reader-property parse.key=true --reader-property key.separator=:
 docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --from-beginning --formatter-property print.key=true`),
       text("Old versions needed ZooKeeper beside it. Since version 4, only the broker's own controllers (KRaft) exist. Web tools such as Kafdrop or Kafka UI show topics, groups and records."),
       heading("Send"),

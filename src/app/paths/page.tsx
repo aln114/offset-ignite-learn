@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { linkCard, stretchedLink, textLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
-import { boardPaths } from "@/lib/board";
+import { boardPaths, firstRoundOf } from "@/lib/board";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata("Learning paths", "A starting path for beginners, and paths for backend developers, DevOps engineers and production support.", "/paths");
@@ -9,14 +9,16 @@ export const metadata = pageMetadata("Learning paths", "A starting path for begi
 const [beginner, ...careers] = boardPaths;
 
 function PathCard({ path, wide = false }: { path: (typeof boardPaths)[number]; wide?: boolean }) {
-  const lessons = path.steps.flatMap((step) => step.lessons);
+  // The long road shows its first round only. The whole number would scare more than it helps.
+  const steps = firstRoundOf(path);
+  const lessons = steps.flatMap((step) => step.lessons);
   const minutes = lessons.reduce((total, lesson) => total + lesson.minutes, 0);
   return (
     <li className={`${linkCard} flex flex-col p-5 sm:p-6 ${wide ? "border-action" : ""}`}>
       <h2 className={wide ? "text-2xl sm:text-3xl" : "text-xl"}><Link href={`/paths/${path.id}`} className={stretchedLink}>{path.title}</Link></h2>
       <p className="mt-2 font-bold">{path.audience}</p>
       <p className="mt-1 mb-4 max-w-[68ch] text-soft">{path.summary}</p>
-      <p className="mt-auto text-sm text-soft">{lessons.length} lessons in {path.steps.length} steps, about {Math.round(minutes / 60)} hours of reading</p>
+      <p className="mt-auto text-sm text-soft">{wide ? "Start with" : ""} {lessons.length} lessons in {steps.length} {wide ? "stages" : "steps"}, about {Math.round(minutes / 60)} hours of reading.{wide && " Go deeper only if you want to."}</p>
     </li>
   );
 }

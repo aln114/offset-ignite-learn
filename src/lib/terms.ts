@@ -9,7 +9,7 @@ const onlyAtHome = new Set([
   "Thread", "Timeout", "Token", "Topic", "Transformer", "Watermark", "Shard", "Lambda", "Segment", "Capability", "Choreography", "Orchestration", "Provenance", "Component test", "Steady state", "Recurrence",
   "Advice", "Backend", "Blob", "Bootstrap", "Bundle", "Candidate", "Capacity", "Cleaner", "Collector", "Compensation", "Contamination", "Correlation", "Deadline", "Digest", "Dimension", "Drift",
   "Event", "Gradient", "Impulse", "Lease", "Pivot", "Principal", "Projection", "Provider", "Qualifier", "Resolver", "Salt", "Scope", "Signal", "Starter", "Strain", "Supervisor", "Symmetry", "Validator", "Vocabulary", "Workspace",
-  "Analyzer", "Branch", "Cluster", "Container", "In place", "Layer", "Mapping", "Node", "Pipeline", "Repository", "Role", "Root", "Trace", "TTL", "Volume",
+  "Analyzer", "Branch", "Cluster", "Container", "In place", "Layer", "Mapping", "Node", "Pipeline", "Repository", "Role", "Root", "Set", "Trace", "TTL", "Volume",
 ]);
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

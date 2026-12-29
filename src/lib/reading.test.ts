@@ -37,6 +37,12 @@ describe("words to tap", () => {
     expect(find("A topic")).toEqual([]);
     expect(find("A topic", "kafka/two")).toEqual([["topic", 2]]);
   });
+  it("leaves the verb set alone outside maths", () => {
+    const set = glossary.filter(({ term }) => term === "Set");
+    expect(set.length).toBeGreaterThan(0);
+    const found = (id: string) => [...findTerms([{ type: "text", text: "This sets the total" }], set, id).values()].flat();
+    expect(found("start/values-and-variables")).toEqual([]);
+  });
   it("marks each word once in a lesson", () => {
     for (const { id, lesson } of allLessons) {
       const words = [...findTerms(lesson.body, glossary, id).values()].flat().map(({ term }) => term.term);

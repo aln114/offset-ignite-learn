@@ -159,7 +159,7 @@ function Summary({ groups, answers, onAgain, onChange }: { groups: MockGroup[]; 
       <ul className="mt-2 divide-y divide-line">
         {results.map((result) => <li key={result.topicId} className="flex flex-wrap justify-between gap-x-6 py-2"><span>{result.title}</span><span className="text-soft">{result.ratings.map((rating) => ratingLabels[rating]).join(", ")}</span></li>)}
       </ul>
-      <p className="mt-4 text-soft">Your ratings are saved. The questions come back on your dashboard when it is time to review them.</p>
+      <p className="mt-4 text-soft">Your ratings are saved. The questions come back on your Today page when it is time to review them.</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <button type="button" onClick={onAgain} className={primaryButton}>Another round</button>
         <button type="button" onClick={onChange} className={quietButton}>Change the settings</button>

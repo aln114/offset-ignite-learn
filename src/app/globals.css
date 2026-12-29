@@ -2,33 +2,42 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Blue acts, fire marks progress, yellow says "you are here". */
 :root {
   color-scheme: light;
-  --page: #f5f7fa;
+  --page: #edf0f7;
   --sheet: #ffffff;
-  --ink: #17212f;
-  --soft: #546072;
-  --line: #dfe4eb;
-  --field: #7e8ca0;
-  --action: #2450c8;
+  --ink: #0f1b33;
+  --soft: #4a5872;
+  --line: #c9d2e1;
+  --field: #74829a;
+  --action: #2346d8;
+  --action-hover: #1a36ab;
   --on-action: #ffffff;
-  --tint: #eaf0fe;
-  --marker: #ffd02e;
+  --tint: #e6ecff;
+  --ring: rgb(35 70 216 / 0.28);
+  --progress: #c2410c;
+  --rail: #e2e7f0;
+  --marker: #ffc21a;
   --good: #1f6034;
   --bad: #98232f;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --page: #0e151f;
-  --sheet: #17212f;
-  --ink: #e8edf4;
-  --soft: #a9b6c8;
-  --line: #2c3a4d;
-  --field: #7b8ca5;
-  --action: #a5bfff;
-  --on-action: #0e151f;
-  --tint: #22314a;
+  --page: #0b1220;
+  --sheet: #151f33;
+  --ink: #e9eef8;
+  --soft: #a9b6cc;
+  --line: #2c3a55;
+  --field: #7d8ca8;
+  --action: #9db6ff;
+  --action-hover: #c0d0ff;
+  --on-action: #0b1220;
+  --tint: #1f2d4f;
+  --ring: rgb(157 182 255 / 0.35);
+  --progress: #ff8a4c;
+  --rail: #2c3a55;
   --good: #8fd6a4;
   --bad: #ffaab0;
 }
@@ -41,11 +50,17 @@
   --color-line: var(--line);
   --color-field: var(--field);
   --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
   --color-on-action: var(--on-action);
+  --color-progress: var(--progress);
+  --color-rail: var(--rail);
+  --shadow-lift: 0 1px 2px rgb(15 27 51 / 0.06), 0 8px 24px -12px rgb(15 27 51 / 0.18);
+  --ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
   --color-tint: var(--tint);
   --color-marker: var(--marker);
   --color-good: var(--good);
   --color-bad: var(--bad);
+  --font-heading: var(--font-bricolage), var(--font-atkinson), system-ui, sans-serif;
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
 }
@@ -66,77 +81,32 @@
   }
 }
 
-/* Track colours fill the segments of lessons you have read. White text passes 4.5:1 on each. */
-[data-track="start"] { --track: #0f6a5b; }
-[data-track="c-cpp"] { --track: #3d4f8f; }
-[data-track="java-desktop"] { --track: #8d3a1f; }
-[data-track="maths"] { --track: #66308f; }
-[data-track="java"] { --track: #9a2b3f; }
-[data-track="java-step-by-step"] { --track: #a4462c; }
-[data-track="java-detail"] { --track: #84413a; }
-[data-track="java-good-habits"] { --track: #a0432f; }
-[data-track="maven-and-testing"] { --track: #7c3f12; }
-[data-track="spring-boot"] { --track: #2b6b3f; }
-[data-track="spring-in-practice"] { --track: #1f6b52; }
-[data-track="spring-from-zero"] { --track: #33702a; }
-[data-track="microservices"] { --track: #6a3fa0; }
-[data-track="microservices-in-depth"] { --track: #2f6b46; }
-[data-track="kafka"] { --track: #1d3f94; }
-[data-track="kafka-in-depth"] { --track: #2a4a86; }
-[data-track="kafka-in-production"] { --track: #1f5d7a; }
-[data-track="jbpm"] { --track: #7d3350; }
-[data-track="jbpm-in-depth"] { --track: #5f3a66; }
-[data-track="process-modelling"] { --track: #2f5d50; }
-[data-track="aws"] { --track: #8a5200; }
-[data-track="spring-ai"] { --track: #0b6470; }
-[data-track="git"] { --track: #7a4a12; }
-[data-track="git-in-depth"] { --track: #94521a; }
-[data-track="sql"] { --track: #5a5f14; }
-[data-track="sql-performance"] { --track: #74520f; }
-[data-track="system-design"] { --track: #8a2a76; }
-[data-track="algorithms"] { --track: #45536a; }
-[data-track="linux"] { --track: #4b5320; }
-[data-track="linux-inside"] { --track: #5a4a1e; }
-[data-track="command-line"] { --track: #3c5a2c; }
-[data-track="bash"] { --track: #2f5d62; }
-[data-track="docker"] { --track: #1f5c99; }
-[data-track="kubernetes"] { --track: #3b4cb8; }
-[data-track="kubernetes-step-by-step"] { --track: #2f5fb0; }
-[data-track="ci-cd"] { --track: #a13d1c; }
-[data-track="delivery-in-depth"] { --track: #8c4a1e; }
-[data-track="terraform"] { --track: #5b3fa8; }
-[data-track="opensearch"] { --track: #00607f; }
-[data-track="search-in-depth"] { --track: #1a6570; }
-[data-track="observability"] { --track: #7b3f8c; }
-[data-track="observability-in-depth"] { --track: #5d4aa0; }
-[data-track="incidents"] { --track: #a02828; }
-[data-track="reliability-engineering"] { --track: #7a2f5e; }
-[data-track="production-ready"] { --track: #8a3b2b; }
-[data-track="software-design"] { --track: #4a5d23; }
-[data-track="secure-coding"] { --track: #6b3a2e; }
-[data-track="web-security-in-depth"] { --track: #8b2e2e; }
-[data-track="technical-writing"] { --track: #5b4a8a; }
-[data-track="dev-assist"] { --track: #0f6b57; }
-[data-track="n8n"] { --track: #a3254f; }
-[data-track="dsa-basics"] { --track: #1f6a4d; }
-[data-track="dsa-patterns"] { --track: #1b5e8c; }
-[data-track="dsa-trees-graphs"] { --track: #55661a; }
-[data-track="dsa-dynamic"] { --track: #7a3b9a; }
-[data-track="dsa-expert"] { --track: #96361f; }
-[data-track="algorithms-toolbox"] { --track: #3a6a3a; }
-[data-track="algorithms-with-proof"] { --track: #4a5f1c; }
-[data-track="advanced-algorithms"] { --track: #8a3358; }
-[data-track="dsa-problem-notebook"] { --track: #1d6a70; }
-[data-track="dsa-theory"] { --track: #40587a; }
-[data-track="coding-workshop"] { --track: #7a3b52; }
-[data-track="interview-problems"] { --track: #7b3f98; }
-[data-track="networking"] { --track: #0a5f73; }
-[data-track="networking-in-depth"] { --track: #1f6478; }
-[data-track="data-systems"] { --track: #5c4632; }
-[data-track="data-systems-in-depth"] { --track: #34569a; }
-[data-track="ai-engineering"] { --track: #5a3ea6; }
-[data-track="ai-systems-in-depth"] { --track: #4a3a96; }
-[data-track="design-cases"] { --track: #8c2f5f; }
+/* The home page holds a page for newcomers and one for returning learners. The layout sets the mark before the first paint. */
+[data-learner="back"] .for-newcomers, [data-learner="new"] .for-returning { display: none; }
+
+/* A coloured band from the left menu to the right edge of the window. */
+.bleed { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
+@media (width >= 64rem) {
+  .bleed { margin-inline: calc(50% - 50vw + 3rem); padding-inline: calc(50vw - 50% - 3rem); }
+}
+
+.segment-fill { transform-origin: left; animation: segment-fill 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes segment-fill { from { transform: scaleX(0); } }
+.tick-draw { stroke-dasharray: 14; animation: tick-draw 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes tick-draw { from { stroke-dashoffset: 14; } }
+.fade-in { animation: fade-in 240ms ease-out both; }
+@keyframes fade-in { from { opacity: 0; } }
+.road-fill { transform-origin: left; animation: segment-fill 600ms 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.road-stop { animation: fade-in 240ms 800ms ease-out both; }
+
+/* One colour for each group of topics. White text has at least 4.5:1 contrast on all of them. */
+:is([data-track="start"], [data-track="maths"], [data-track="c-cpp"]) { --track: #96361f; }
+:is([data-track="java"], [data-track="java-step-by-step"], [data-track="java-detail"], [data-track="java-good-habits"], [data-track="java-desktop"], [data-track="maven-and-testing"], [data-track="git"], [data-track="git-in-depth"], [data-track="sql"], [data-track="sql-performance"], [data-track="spring-from-zero"], [data-track="spring-boot"], [data-track="spring-in-practice"], [data-track="microservices"], [data-track="microservices-in-depth"], [data-track="kafka"], [data-track="kafka-in-depth"], [data-track="kafka-in-production"], [data-track="jbpm"], [data-track="process-modelling"], [data-track="jbpm-in-depth"], [data-track="data-systems"], [data-track="data-systems-in-depth"], [data-track="aws"]) { --track: #2b4a9c; }
+:is([data-track="networking"], [data-track="networking-in-depth"], [data-track="command-line"], [data-track="linux"], [data-track="linux-inside"], [data-track="bash"], [data-track="docker"], [data-track="kubernetes"], [data-track="kubernetes-step-by-step"], [data-track="ci-cd"], [data-track="delivery-in-depth"], [data-track="terraform"], [data-track="opensearch"], [data-track="search-in-depth"], [data-track="observability"], [data-track="observability-in-depth"], [data-track="incidents"], [data-track="reliability-engineering"], [data-track="production-ready"]) { --track: #0a5f73; }
+:is([data-track="software-design"], [data-track="secure-coding"], [data-track="web-security-in-depth"], [data-track="technical-writing"]) { --track: #1f6034; }
+:is([data-track="ai-engineering"], [data-track="ai-systems-in-depth"], [data-track="spring-ai"], [data-track="dev-assist"], [data-track="n8n"]) { --track: #5a3ea6; }
+:is([data-track="dsa-basics"], [data-track="dsa-patterns"], [data-track="dsa-trees-graphs"], [data-track="dsa-dynamic"], [data-track="dsa-expert"], [data-track="algorithms-toolbox"], [data-track="algorithms-with-proof"], [data-track="advanced-algorithms"], [data-track="dsa-problem-notebook"], [data-track="dsa-theory"]) { --track: #7a5200; }
+:is([data-track="coding-workshop"], [data-track="interview-problems"], [data-track="system-design"], [data-track="design-cases"], [data-track="algorithms"]) { --track: #8c2f5f; }
 
 /* Paper is always light. */
 @media print {
@@ -152,11 +122,16 @@
 @layer base {
   html { scroll-padding-top: 5.5rem; }
   body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; }
-  h1, h2, h3 { font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
+  h1, h2 { font-family: var(--font-heading); text-wrap: balance; overflow-wrap: anywhere; }
+  h1 { font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; }
+  h2 { font-weight: 650; line-height: 1.2; letter-spacing: -0.015em; }
+  h3 { font-weight: 700; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
   button, summary, label:has(input) { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
-  ::selection { background: var(--marker); color: #17212f; }
+  * { scrollbar-color: var(--field) transparent; }
+  nav, aside, .thin-scroll { scrollbar-width: thin; }
+  ::selection { background: var(--marker); color: #0f1b33; }
 }
 
 @media (prefers-reduced-motion: reduce) {

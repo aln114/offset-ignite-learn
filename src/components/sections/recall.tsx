@@ -6,7 +6,7 @@ import { card, primaryButton, quietButton, textLink } from "@/components/ui/butt
 import { Inline } from "@/components/ui/inline";
 import type { LessonCheck } from "@/lib/board";
 import { answerCheck, setTested } from "@/lib/progress";
-import { dueLessons } from "@/lib/schedule";
+import { dueLessons, isClosed, type ProjectSteps } from "@/lib/schedule";
 import { fixedShuffle } from "@/lib/shuffle";
 import { updateProgress, useProgress } from "@/lib/use-progress";
 
@@ -80,11 +80,13 @@ function ReadAgain({ missed }: { missed: LessonCheck[] }) {
 const pick = (checks: LessonCheck[]) => fixedShuffle(checks.length, `${Date.now()}`).flatMap((index) => checks[index] ?? []).slice(0, ROUND);
 
 /** Ten questions from the lessons of a stage. */
-export function StageTest({ stage, checks, next }: { stage: string; checks: LessonCheck[]; next: { href: string; title: string } | null }) {
+export function StageTest({ stage, checks, project, next }: { stage: string; checks: LessonCheck[]; project: ProjectSteps | null; next: { href: string; title: string } | null }) {
   const { progress } = useProgress();
   const [items, setItems] = useState<LessonCheck[] | null>(null);
   const [missed, setMissed] = useState<LessonCheck[] | null>(null);
   const best = progress.tests[stage];
+  // The test leads once the lessons are read and the project is built or skipped.
+  const turn = checks.every((check) => progress.read.includes(check.id)) && (!project || isClosed(progress, project));
   const start = () => { setMissed(null); setItems(pick(checks)); };
 
   if (items && !missed) {
@@ -107,7 +109,7 @@ export function StageTest({ stage, checks, next }: { stage: string; checks: Less
         <p>{Math.min(ROUND, checks.length)} questions from the lessons of this stage, chosen anew each time. You pass with {PASS} percent.{best !== undefined && ` Your best result so far: ${best} percent.`}</p>
       )}
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" onClick={start} className={passed ? quietButton : primaryButton}>{items || best !== undefined ? "Take the test again" : "Start the test"}</button>
+        <button type="button" onClick={start} className={passed || (!turn && !items) ? quietButton : primaryButton}>{items || best !== undefined ? "Take the test again" : "Start the test"}</button>
         {next && <Link href={next.href} className={passed ? primaryButton : quietButton}>Next stage: {next.title}</Link>}
       </div>
     </div>
@@ -156,7 +158,7 @@ export function Review() {
       ) : (
         <>
           <p>Nothing {items ? "more " : ""}is due today. A lesson comes back one day after you mark it as read, then after a week, and then after a month.</p>
-          <Link href="/" className={`${quietButton} mt-4`}>Back to the dashboard</Link>
+          <Link href="/" className={`${quietButton} mt-4`}>Back to Today</Link>
         </>
       )}
     </div>

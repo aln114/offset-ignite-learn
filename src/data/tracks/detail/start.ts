@@ -9,7 +9,7 @@ export const startLessons: Lesson[] = [
     level: "beginner",
     minutes: 6,
     body: [
-      text("You need no knowledge for this lesson, only a little patience."),
+      text("This lesson is for people who have never programmed. In six minutes you will know what happens between typing code and seeing it run."),
       text("A computer can do a few simple things very fast: keep numbers, compare them, add them, and jump to another step. A program is a list of such steps, written by a person."),
       heading("From text to action"),
       text("You write the steps as text in a programming language such as Java or Python. This text is called source code. The computer's processor does not understand it. A tool translates it."),
@@ -27,14 +27,15 @@ export const startLessons: Lesson[] = [
       ),
       text("Analogy: the disk is a bookshelf, the memory is your desk, and the processor is you."),
       heading("Six ideas in every language"),
-      code("The same six ideas, in simple words", `
-name = "Asha"                 1. keep a value under a name
-if age > 17: ...              2. decide
-repeat for each name: ...     3. repeat
-greet(name)                   4. a named group of steps
-["Asha", "Ben", "Chen"]       5. a list of values
-print("Hello")                6. talk to the outside`),
-      text("When you learn a second language, you meet these six again in other clothes."),
+      list(
+        "`name = \"Asha\"` keeps a value under a name.",
+        "`if age > 17: ...` decides.",
+        "`repeat for each name: ...` repeats.",
+        "`greet(name)` starts a group of steps that has a name.",
+        "`[\"Asha\", \"Ben\", \"Chen\"]` is a list of values.",
+        "`print(\"Hello\")` shows Hello on the screen.",
+      ),
+      text("Every programming language has these six. Only the spelling changes."),
       note("Making mistakes is normal. People who write programs for a living read error messages every day."),
     ],
     check: {

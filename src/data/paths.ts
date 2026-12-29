@@ -8,6 +8,8 @@ export interface PathStep {
   id?: string;
   title: string;
   why: string;
+  /** What the learner can do after the stage. It is shown when all lessons are read. */
+  can?: string;
   /** The heading above this step and those that follow. */
   round?: { title: string; text: string };
   /** Slug of a small project in `src/data/projects.ts`. */
@@ -27,44 +29,44 @@ export const paths: LearningPath[] = [
     summary: "Every lesson of this site in three rounds. The first round is short and holds the essentials. The second goes deep, and the third is for experts.",
     steps: [
       {
-        id: "first-program", title: "Your first program", project: "terminal-quiz", why: "What a computer does, how to use a terminal, and how to read an error.",
+        id: "first-program", can: "You can now write a small program, run it from a terminal, and read what an error tells you.", title: "Your first program", project: "terminal-quiz", why: "What a computer does, how to use a terminal, and how to read an error.",
         round: { title: "First round: the essentials", text: "Mostly easy lessons, in small steps. At the end you can build a small service, test it, and put it online." },
         items: ["start"],
       },
       {
-        id: "java-basics", title: "Java basics", project: "book-list", why: "Your main language: values, loops, objects and lists, in small programs.",
+        id: "java-basics", can: "You can now write Java programs with your own classes, lists and clear error messages.", title: "Java basics", project: "book-list", why: "Your main language: values, loops, objects and lists, in small programs.",
         items: ["java-step-by-step/java-first-program-by-hand", "java/values-variables-and-flow", "java-step-by-step/java-input-and-format-patterns", "java/classes-and-objects", "java/choosing-a-collection", "java/exceptions-assertions-and-logging", "java/inheritance-interfaces-and-enums", "java/records-sealed-types-and-patterns", "java/from-source-to-running-code"],
       },
       {
-        id: "git-basics", title: "Git basics", project: "book-list-in-git", why: "The tool that remembers every version of your work.",
+        id: "git-basics", can: "You can now save each version of your work, try ideas on a branch, and go back when one fails.", title: "Git basics", project: "book-list-in-git", why: "The tool that remembers every version of your work.",
         items: ["git-in-depth/git-first-hour", "git/what-git-stores", "git-in-depth/git-branches-by-hand", "git/merge-rebase-and-conflicts", "git/undoing-mistakes", "git/working-with-a-team"],
       },
       {
-        id: "maven-and-tests", title: "Maven and tests", project: "book-list-with-tests", why: "Build a project with one command, and let small programs check your work.",
+        id: "maven-and-tests", can: "You can now build a project with one command and let tests tell you when something breaks.", title: "Maven and tests", project: "book-list-with-tests", why: "Build a project with one command, and let small programs check your work.",
         items: ["maven-and-testing"],
       },
       {
-        id: "first-algorithms", title: "First algorithms", project: "word-counter", why: "Learn to think in small steps, and see why some code is slow.",
+        id: "first-algorithms", can: "You can now count the steps of a program and say why one way is faster than another.", title: "First algorithms", project: "word-counter", why: "Learn to think in small steps, and see why some code is slow.",
         items: ["dsa-basics/what-dsa-means", "dsa-basics/counting-steps", "dsa-basics/number-puzzles", "dsa-basics/arrays", "dsa-basics/strings", "dsa-basics/simple-sorting", "dsa-basics/hashing", "java/how-hashmap-finds-your-key", "dsa-basics/recursion"],
       },
       {
-        id: "data-basics", title: "Data with SQL", project: "library-database", why: "Nearly every program stores something. Learn to ask a database good questions.",
+        id: "data-basics", can: "You can now design tables and get answers out of them with SQL.", title: "Data with SQL", project: "library-database", why: "Nearly every program stores something. Learn to ask a database good questions.",
         items: ["sql/your-first-hour-with-a-database", "sql/tables-types-and-keys", "sql/asking-a-table-questions", "sql/filters-text-and-dates", "sql/sets-functions-and-case", "sql/joins-without-guessing", "sql/building-and-changing-tables", "sql/subqueries-and-ctes", "sql/grouping-and-window-functions"],
       },
       {
-        id: "terminal-and-network", title: "The terminal and the network", project: "log-report", why: "Where your programs live, and how they talk to each other.",
+        id: "terminal-and-network", can: "You can now work on a computer without a mouse and follow a request through the network.", title: "The terminal and the network", project: "log-report", why: "Where your programs live, and how they talk to each other.",
         items: ["command-line/your-first-hour-at-the-prompt", "command-line/copying-linking-and-choosing-by-pattern", "command-line/sending-output-where-you-want-it", "command-line/who-may-do-what-by-experiment", "command-line/processes-under-your-control", "command-line/a-first-script-that-grows", "networking/how-the-internet-fits-together", "networking/http-email-and-names", "linux/how-a-request-crosses-the-network"],
       },
       {
-        id: "first-service", title: "Your first web service", project: "book-service", why: "Spring turns your Java into something a browser or an app can call.",
+        id: "first-service", can: "You can now build a web service in Java that stores its data and refuses wrong requests.", title: "Your first web service", project: "book-service", why: "Spring turns your Java into something a browser or an app can call.",
         items: ["spring-from-zero/spring-why-a-framework", "spring-from-zero/first-spring-project-by-hand", "spring-from-zero/letting-spring-find-your-classes", "spring-from-zero/wiring-beans-together", "spring-from-zero/from-spring-to-spring-boot", "spring-boot/the-life-of-a-request", "spring-boot/web-endpoints-step-by-step", "spring-from-zero/a-rest-api-by-hand", "spring-from-zero/sql-from-spring", "spring-from-zero/unit-tests-with-mocks", "secure-coding/never-trust-input"],
       },
       {
-        id: "ship-it", title: "From your laptop to a server", project: "ship-the-book-service", why: "Pack your service, let a pipeline check it, and see what it does.",
-        items: ["docker/docker-from-zero", "docker/the-life-of-a-container", "docker/package-an-app-step-by-step", "docker/a-visit-counter-with-compose", "ci-cd/a-pipeline-from-git", "ci-cd/releases-without-fear", "observability/logs-metrics-and-traces"],
+        id: "ship-it", can: "You can now put a service of your own on the internet, check it on every change, and see how it behaves.", title: "From your laptop to a server", project: "ship-the-book-service", why: "Pack your service, let a pipeline check it, and put it on the internet.",
+        items: ["docker/docker-from-zero", "docker/the-life-of-a-container", "docker/package-an-app-step-by-step", "docker/a-visit-counter-with-compose", "ci-cd/a-pipeline-from-git", "ci-cd/releases-without-fear", "ci-cd/your-service-on-the-internet", "observability/logs-metrics-and-traces"],
       },
       {
-        id: "bigger-picture", title: "The bigger picture", project: "order-system", why: "How small systems grow large, and how people work on them together.",
+        id: "bigger-picture", can: "You can now explain how a small system grows into a large one, and what each part is for.", title: "The bigger picture", project: "order-system", why: "How small systems grow large, and how people work on them together.",
         items: ["software-design/code-that-is-easy-to-change", "software-design/names-comments-and-obvious-code", "system-design/one-server-one-database", "system-design/more-servers-behind-a-load-balancer", "system-design/big-files-close-to-the-user", "microservices/signs-of-an-overgrown-monolith", "kafka/logs-partitions-and-keys", "kubernetes/what-an-orchestrator-does", "technical-writing/write-for-the-reader", "coding-workshop/how-hiring-works"],
       },
       {

@@ -28,7 +28,13 @@ npm run build
 |---|---|
 | Site name, tagline and description | `src/data/site.ts` |
 | Logo | `src/app/icon.svg` and the small SVG in `src/components/sections/site-header.tsx` |
-| Colours | `src/app/globals.css` |
+| Colours | `src/app/globals.css`. Blue is for actions, ember for progress, yellow for "you are here". Each group of topics has one colour |
+| The two home pages | `src/app/page.tsx` for newcomers, `src/components/sections/dashboard.tsx` for returning learners. A small script in `src/app/layout.tsx` chooses before the page is drawn |
+| Menu | `src/data/menu.ts` |
+| Cards and levels on the Courses page | `src/data/courses.ts`. A new track needs a place there, and a colour in `globals.css` |
+| "Code run with" labels | `src/data/ran-with.ts`, only for courses whose code was really run |
+| Captions of pictures on phones | `src/data/diagrams/phone-captions.ts`. `phoneLayout` in `src/lib/diagram.ts` turns the pictures |
+| Moving progress with a link | `src/lib/transfer.ts` |
 | Lessons and interview questions | `src/data/tracks/` |
 | More lessons of the larger tracks | `src/data/tracks/more/`, added to a track in its own file |
 | Detail lessons | `src/data/tracks/detail/`, added to a track in its own file |
@@ -36,7 +42,7 @@ npm run build
 | Practice problems | `practice` in each lesson, in `src/data/tracks/dsa-*.ts` |
 | Still pictures | `src/data/diagrams/`, boxes and arrows on a grid, placed after a heading. `src/lib/diagram.ts` finds the arrows' way, `src/components/ui/diagram.tsx` draws |
 | Animations | `src/data/animations.ts` for the steps, `src/components/sections/step-player.tsx` for the look |
-| Beginner and career paths | `src/data/paths.ts`. The Next button under a lesson follows the reader's path. A step with an `id` gets its own page with a project and a test |
+| Beginner and career paths | `src/data/paths.ts`. The button under a lesson that goes on follows the reader's path, and saves the lesson as read. A step with an `id` gets its own page with a project and a test |
 | Small projects | `src/data/projects/`, linked to a stage by `project` in `src/data/paths.ts` |
 | Days until a lesson comes back for review | `reviewWaits` in `src/lib/progress.ts` |
 | Request flow: stops and stories | `src/data/flow.ts` |

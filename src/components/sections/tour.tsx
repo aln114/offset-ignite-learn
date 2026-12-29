@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { card, primaryButton, quietButton, textLink } from "@/components/ui/button";
+import { primaryButton, quietButton, textLink } from "@/components/ui/button";
 import { NavIcon, type NavIconName } from "@/components/ui/nav-icon";
-import { updateProgress, useProgress } from "@/lib/use-progress";
+import { updateProgress } from "@/lib/use-progress";
 
 const OPEN = "offset-open-tour";
 
@@ -16,7 +16,7 @@ const stops: { icon: NavIconName; title: string; text: string; points: string[];
   },
   {
     icon: "lessons", title: "Read a lesson", text: "Each one takes about ten minutes and explains one idea.",
-    points: ["Answer the question at the end to check yourself.", "Press \"Mark as read\", so that the site knows where you are.", "Write notes under any lesson. You find them all under My notes."],
+    points: ["Answer the question at the end to check yourself.", "Press \"Finish and go on\" at the end, so that the site knows where you are.", "Write notes under any lesson. You find them all under My notes."],
     link: { href: "/learn", label: "See the lessons" },
   },
   {
@@ -31,7 +31,7 @@ const stops: { icon: NavIconName; title: string; text: string; points: string[];
   },
   {
     icon: "data", title: "Where your progress is saved", text: "You need no account. Everything you do is saved at once, in this browser on this device.",
-    points: ["It also works offline. Pages you have opened stay available, and you can save the whole site.", "Another browser or device starts empty. Take your progress with you in a backup file.", "Clearing your browser data deletes it, so save a backup now and then."],
+    points: ["It also works offline. Pages you have opened stay available, and you can save the whole site.", "Another browser or device starts empty. Take your progress with you in a link.", "Clearing your browser data deletes it, so save a backup now and then."],
     link: { href: "/your-data", label: "Backup and offline use" },
   },
 ];
@@ -40,21 +40,6 @@ const markSeen = () => updateProgress((current) => (current.toured ? current : {
 
 export function TourButton({ className, children }: { className: string; children: ReactNode }) {
   return <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN))} className={className}>{children}</button>;
-}
-
-/** Shown on the dashboard until the tour has been taken or declined. */
-export function TourInvite() {
-  const { progress, ready } = useProgress();
-  if (!ready || progress.toured || progress.read.length > 0) return null;
-  return (
-    <section aria-label="Tour" className={`${card} mb-4 flex flex-wrap items-center justify-between gap-4 bg-tint! p-5`}>
-      <p className="max-w-[60ch]"><strong>New here?</strong> A tour of one minute shows how the site works, and where your progress is saved.</p>
-      <div className="flex flex-wrap gap-3">
-        <TourButton className={primaryButton}>Take the tour</TourButton>
-        <button type="button" onClick={markSeen} className={quietButton}>No, thanks</button>
-      </div>
-    </section>
-  );
 }
 
 export function Tour() {
@@ -77,7 +62,7 @@ export function Tour() {
   const go = (next: number) => { setStep(next); heading.current?.focus(); };
   if (!stop) return null;
   return (
-    <dialog ref={dialog} onClose={markSeen} aria-labelledby="tour-title" className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-xl border border-line bg-sheet p-0 text-ink backdrop:bg-[#0e151f]/60">
+    <dialog ref={dialog} onClose={markSeen} aria-labelledby="tour-title" className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-xl border border-line bg-sheet p-0 text-ink backdrop:bg-[#0b1220]/60">
       <div className="flex min-h-[27rem] flex-col p-5 sm:p-8">
         <div className="flex items-center justify-between gap-4">
           <p className="text-soft">{step + 1} of {stops.length}</p>

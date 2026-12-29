@@ -46,6 +46,7 @@ export const java: Diagram[] = [
     after: "Start with the question you ask",
     caption: "Three questions lead to the right type.",
     alt: "Key and value? to HashMap or TreeMap (yes); Key and value? to No doubles? (no); No doubles? to HashSet or TreeSet (yes); No doubles? to A queue? (no); A queue? to ArrayDeque (yes); A queue? to ArrayList (no)",
+    phone: { q: [0, 0], m: [1, 0], r: [0, 1], s: [1, 1], w: [0, 2], d: [1, 2], l: [0, 3] },
     nodes: [
       { id: "q", shape: "xor", col: 0, row: 0, label: "Key and value?" },
       { id: "m", shape: "strong", col: 2, row: 0, label: "HashMap or TreeMap" },

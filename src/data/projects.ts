@@ -1,4 +1,5 @@
 import { firstRound } from "./projects/first-round";
+import { projectSteps } from "./project";
 import { laterRounds } from "./projects/later-rounds";
 import type { Block } from "./types";
 
@@ -19,6 +20,10 @@ export interface SmallProject {
 export const smallProjects: SmallProject[] = [...firstRound, ...laterRounds];
 
 export const hours = (minutes: number) => (minutes < 90 ? `${minutes} minutes` : `${Math.round(minutes / 60)} hours`);
+
+/** How long the project of a stage takes. */
+export const projectMinutes = (slug: string | undefined): number =>
+  slug === "order-system" ? projectSteps.reduce((total, step) => total + step.minutes, 0) : smallProjects.find((item) => item.slug === slug)?.minutes ?? 0;
 
 /** The card of a project: a small one by its slug, or the large guided one. */
 export function projectFor(slug: string | undefined): { href: string; title: string; summary: string; time: string } | null {

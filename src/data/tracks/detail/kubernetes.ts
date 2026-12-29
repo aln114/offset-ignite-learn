@@ -158,9 +158,10 @@ kubeadm join 10.0.0.5:6443 --token ... --discovery-token-ca-cert-hash sha256:...
       code("A chart", `
 shop/Chart.yaml  values.yaml  templates/deployment.yaml
 replicas: {{ .Values.replicas }}
-helm upgrade --install shop ./shop -f prod.yaml --atomic
+helm upgrade --install shop ./shop -f prod.yaml --rollback-on-failure
 helm rollback shop 3
 helm template ./shop | kubectl diff -f -`),
+      text("`--rollback-on-failure` goes back to the last working release when the new one does not start. In Helm 3 this option is called `--atomic`."),
       text("Kustomize needs no templates: a base and small patches for each environment, `kubectl apply -k overlays/prod`."),
       heading("Own kinds of objects"),
       list(

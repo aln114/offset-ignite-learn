@@ -16,7 +16,7 @@ function BlockView({ block, terms }: { block: Block; terms?: TermMap }) {
     case "text":
       return <p className="my-4"><TextWithTerms text={block.text} terms={terms?.get(block.text)} /></p>;
     case "heading":
-      return <h2 id={anchor(block.text)} className="mt-9 mb-3 text-2xl">{block.text}</h2>;
+      return <h2 id={anchor(block.text)} className="mt-10 mb-3 text-[1.625rem]">{block.text}</h2>;
     case "code":
       return <CodeBlock label={block.label} code={block.code} />;
     case "list": {

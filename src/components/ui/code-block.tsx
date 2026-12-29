@@ -19,10 +19,10 @@ export function CodeBlock({ label, code, language }: { label: string; code: stri
     }
   };
   return (
-    <figure className="my-6 overflow-hidden rounded-lg bg-[#17212f] text-[#e8edf4] dark:border dark:border-line dark:bg-[#0a1018]">
+    <figure className="my-6 overflow-hidden rounded-lg bg-[#0f1b33] text-[#e8edf4] dark:border dark:border-line dark:bg-[#0a1018]">
       <figcaption className="flex items-center justify-between gap-4 border-b border-white/15 pl-4 text-sm">
-        <span>{label}</span>
-        <button type="button" onClick={copy} className="min-h-11 px-4 font-bold hover:underline focus-visible:-outline-offset-4 focus-visible:outline-marker">
+        <span className="min-w-0 py-2 [overflow-wrap:anywhere]">{label}</span>
+        <button type="button" onClick={copy} className="min-h-11 shrink-0 px-4 font-bold hover:underline focus-visible:-outline-offset-4 focus-visible:outline-marker">
           <span aria-live="polite">{status === "copied" ? "Copied" : status === "failed" ? "Select the text to copy" : "Copy"}</span>
           <span className="sr-only"> {label}</span>
         </button>

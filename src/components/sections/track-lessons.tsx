@@ -9,12 +9,12 @@ export function TrackLessonCards({ lessons }: { lessons: (BoardLesson & { summar
   const { progress } = useProgress();
   const next = lessons.find((lesson) => !progress.read.includes(lesson.id));
   return (
-    <ol start={0} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {lessons.map((lesson, offset) => {
+    <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {lessons.map((lesson, index) => {
         const read = progress.read.includes(lesson.id);
         return (
           <li key={lesson.id} className={`${linkCard} flex gap-4 p-5`}>
-            <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full font-bold tabular-nums ${read ? "bg-(--track) text-white" : lesson.id === next?.id ? "bg-marker text-[#17212f]" : "border border-field"}`}>{offset}</span>
+            <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full font-bold tabular-nums ${read ? "bg-progress text-on-action" : lesson.id === next?.id ? "bg-marker text-[#0f1b33]" : "border border-field"}`}>{index + 1}</span>
             <div className="flex flex-col">
               <h2 className="text-lg"><Link href={lesson.href} className={stretchedLink}>{lesson.title}</Link></h2>
               <p className="mt-1 mb-3 text-soft">{lesson.summary}</p>

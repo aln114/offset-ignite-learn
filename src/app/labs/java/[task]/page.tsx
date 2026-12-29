@@ -37,7 +37,7 @@ export default async function JavaTaskPage({ params }: Props) {
     <>
       <p className="mb-3"><Link href="/labs/java" className={textLink}>All Java exercises</Link></p>
       <article className={`${card} max-w-[90ch] p-5 sm:p-8`}>
-        <h1 className="text-3xl sm:text-4xl">{task.title}</h1>
+        <h1 className="text-3xl sm:text-[2.5rem]">{task.title}</h1>
         <p className="mt-2 text-soft">Exercise {index + 1} of {javaTasks.length}, {task.level}</p>
         <p className="mt-6 max-w-[72ch] text-[1.0625rem]"><Inline text={task.task} /></p>
         {lesson && <p className="mt-3">The idea is explained in <Link href={lesson.href} className={textLink}>{lesson.lesson.title}</Link>.</p>}

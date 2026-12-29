@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { card, field, textLink } from "@/components/ui/button";
+import { useRef, useState } from "react";
+import { card, field, quietButton, textLink } from "@/components/ui/button";
 import type { Problem } from "@/data/types";
 import { levelNames, problemHref, problemStep } from "@/lib/problems";
 import { toggleStep } from "@/lib/progress";
@@ -38,24 +38,34 @@ export function ProblemSheet({ groups }: { groups: ProblemGroup[] }) {
   const [level, setLevel] = useState<LevelChoice>("all");
   const [state, setState] = useState<StateChoice>("all");
   const [query, setQuery] = useState("");
+  const topics = [...new Set(groups.map((group) => group.track))];
+  const [topic, setTopic] = useState(topics[0] ?? "all");
+  const sheet = useRef<HTMLDivElement>(null);
   const solved = (problem: Problem) => progress.steps.includes(problemStep(problem.slug));
   const all = new Map(groups.flatMap((group) => group.problems.map((problem) => [problem.slug, problem] as const)));
   const done = [...all.values()].filter(solved).length;
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = groups
+    .filter((group) => words.length > 0 || topic === "all" || group.track === topic)
     .map((group) => ({ ...group, problems: group.problems.filter((problem) =>
       (level === "all" || problem.level === level) && (state === "all" || solved(problem) === (state === "solved")) &&
       words.every((word) => `${problem.name} ${group.lesson} ${group.track}`.toLowerCase().includes(word))) }))
     .filter((group) => group.problems.length > 0);
   const tracks = [...new Set(shown.map((group) => group.track))];
-  const reset = () => { setLevel("all"); setState("all"); setQuery(""); };
+  const reset = () => { setLevel("all"); setState("all"); setQuery(""); setTopic("all"); };
+  const next = topic === "all" || words.length > 0 ? undefined : topics[topics.indexOf(topic) + 1];
   return (
     <>
-      <div className={`${card} p-5 sm:p-6`}>
+      <div ref={sheet} tabIndex={-1} className={`${card} scroll-mt-24 p-5 outline-none sm:p-6`}>
         <p className="text-xl font-bold">{ready ? `${done} of ${all.size} problems solved` : "Loading your progress"}</p>
         <progress value={done} max={all.size} aria-label="Problems solved" className="mt-3 block h-2 w-full appearance-none overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:bg-action [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-action" />
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="font-bold">Find a problem<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} className={`${field} mt-1 font-normal`} /></label>
+          <label className="font-bold">Topic
+            <select value={topic} onChange={(event) => setTopic(event.target.value)} className={`${field} mt-1 font-normal`}>
+              {topics.map((name) => <option key={name}>{name}</option>)}<option value="all">All topics</option>
+            </select>
+          </label>
           <label className="font-bold">Level
             <select value={level} onChange={(event) => setLevel(event.target.value as LevelChoice)} className={`${field} mt-1 font-normal`}>
               <option value="all">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
@@ -85,6 +95,7 @@ export function ProblemSheet({ groups }: { groups: ProblemGroup[] }) {
           </div>
         </section>
       ))}
+      {next && <p className="mt-8"><button type="button" onClick={() => { setTopic(next); sheet.current?.focus({ preventScroll: true }); sheet.current?.scrollIntoView(); }} className={quietButton}>Next topic: {next}</button></p>}
     </>
   );
 }

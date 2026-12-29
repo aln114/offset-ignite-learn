@@ -38,7 +38,7 @@ export default async function StepPage({ params }: PageProps<"/project/[step]">)
       <div className="min-w-0">
         <p className="mb-3 lg:hidden"><Link href="/project" className={textLink}>All project steps</Link></p>
         <article className={`${card} p-5 sm:p-8`}>
-          <h1 className="text-3xl sm:text-4xl">{step.title}</h1>
+          <h1 className="text-3xl sm:text-[2.5rem]">{step.title}</h1>
           <p className="mt-2 text-soft">Step {index + 1} of {projectSteps.length}, about {step.minutes} minutes</p>
           <section aria-labelledby="before" className="mt-6 rounded-lg border border-line px-4 py-3">
             <h2 id="before" className="text-base">Lessons that help with this step</h2>

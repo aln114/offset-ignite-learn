@@ -13,7 +13,7 @@ const outcomes: Record<Outcome, { label: string; mark: string; style: string }> 
   ok: { label: "Done", mark: "✓", style: "bg-[#2b6b3f] text-white" },
   short: { label: "Shortcut", mark: "»", style: "bg-[#1f5c99] text-white" },
   failed: { label: "Stopped", mark: "!", style: "bg-[#9a2b3f] text-white" },
-  waiting: { label: "Waiting", mark: "…", style: "bg-marker text-[#17212f]" },
+  waiting: { label: "Waiting", mark: "…", style: "bg-marker text-[#0f1b33]" },
 };
 const time = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`);
 

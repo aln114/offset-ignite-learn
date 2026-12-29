@@ -36,6 +36,23 @@ export function dueLessons(progress: Progress, today: Date): string[] {
 /** The chosen path. Readers who chose none follow the first one, which holds every lesson. */
 export const pathOf = <T extends { id: string }>(paths: T[], id: string): T | undefined => paths.find((path) => path.id === id) ?? paths[0];
 
+export const skipped = (slug: string) => `skip:${slug}`;
+
+export interface ProjectSteps { slug: string; steps: string[] }
+export const isBuilt = (progress: Progress, project: ProjectSteps): boolean => project.steps.every((step) => progress.steps.includes(step));
+/** Built or skipped: the learner goes on without it. */
+export const isClosed = (progress: Progress, project: ProjectSteps): boolean => isBuilt(progress, project) || progress.steps.includes(skipped(project.slug));
+
+interface ProjectStage { title: string; lessonIds: string[]; project: { slug: string; title: string; href: string; time: string; steps: string[] } | null }
+
+/** The project of the last finished stage that has an open one, until it is built or skipped. */
+export function openProject(stages: ProjectStage[], progress: Progress) {
+  const waits = ({ lessonIds, project }: ProjectStage) =>
+    project !== null && lessonIds.length > 0 && lessonIds.every((id) => progress.read.includes(id)) && !isClosed(progress, project);
+  const last = stages.findLast(waits);
+  return last?.project ? { ...last.project, stage: last.title } : null;
+}
+
 /** Lessons of the chosen path, or every lesson in the order of the first path. */
 export function lessonOrder(data: { lessons: BoardLesson[]; paths: { id: string; lessonIds: string[] }[] }, pathId: string): BoardLesson[] {
   const path = data.paths.find((item) => item.id === pathId);

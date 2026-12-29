@@ -230,3 +230,7 @@ export function parseBackup(text: string): Progress | null {
     return null;
   }
 }
+
+/** True for a returning learner: something was read, rated or chosen before. */
+export const hasStarted = (progress: Progress): boolean =>
+  progress.read.length > 0 || Object.keys(progress.ratings).length > 0 || progress.path !== "";
